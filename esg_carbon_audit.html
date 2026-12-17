@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>銘傳大學會計學系｜ESG 漂綠糾察隊：碳盤查大作戰</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #040d0a;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 10% 15%, rgba(16, 185, 129, 0.13), transparent 32%),
+                radial-gradient(circle at 90% 18%, rgba(20, 184, 166, 0.11), transparent 30%),
+                radial-gradient(circle at 50% 92%, rgba(6, 182, 212, 0.08), transparent 34%);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #040d0a; }
+        ::-webkit-scrollbar-thumb { background: #1e3a32; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2d5a4e; }
+
+        .eco-card {
+            background: rgba(10, 22, 19, 0.88);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .ai-scan-glow {
+            border: 1px solid rgba(34, 211, 238, 0.4);
+            box-shadow: 0 0 24px rgba(34, 211, 238, 0.12), inset 0 0 14px rgba(16, 185, 129, 0.08);
+        }
+
+        @keyframes pulseRed {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.8); border-color: rgba(244, 63, 94, 0.95); }
+            50% { box-shadow: 0 0 16px 4px rgba(244, 63, 94, 0.45); border-color: rgba(253, 164, 175, 1); }
+        }
+        .timer-danger {
+            animation: pulseRed 1s infinite;
+        }
+
+        @keyframes scanLine {
+            0% { transform: translateY(-100%); opacity: 0.2; }
+            50% { opacity: 0.9; }
+            100% { transform: translateY(400%); opacity: 0.2; }
+        }
+        .scan-beam {
+            animation: scanLine 0.7s ease-in-out infinite;
+        }
+
+        .cert-frame {
+            background: linear-gradient(145deg, rgba(6, 20, 16, 0.98) 0%, rgba(15, 23, 42, 0.96) 100%);
+            border: 2px solid rgba(16, 185, 129, 0.7);
+            box-shadow: 0 0 45px rgba(16, 185, 129, 0.22), inset 0 0 24px rgba(34, 211, 238, 0.12);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 bg-[#05110e]/92 backdrop-blur-md border-b border-emerald-500/25 shadow-xl">
+        <div class="max-w-[1560px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- 品牌識別 -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-400 to-cyan-400 p-[2px] shadow-lg shadow-emerald-500/20 shrink-0">
+                    <div class="w-full h-full bg-[#061410] rounded-[10px] flex items-center justify-center text-emerald-300 text-lg">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 tracking-wider">
+                            銘傳大學會計學系
+                        </span>
+                        <span id="stage-pill" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">
+                            階段一：憑證碳盤查 (1/8)
+                        </span>
+                    </div>
+                    <h1 class="text-sm sm:text-base font-black text-white tracking-wide mt-0.5">
+                        ESG 漂綠糾察隊：<span class="text-emerald-300">碳盤查大作戰</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- 中央進度條（桌機顯示） -->
+            <div class="hidden xl:flex flex-col w-56">
+                <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                    <span>確信任務總進度</span>
+                    <span id="progress-label" class="font-mono text-emerald-300 font-bold">0 / 12</span>
+                </div>
+                <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-emerald-500/30">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- 右側狀態與操作 -->
+            <div class="flex items-center flex-wrap gap-2">
+                <!-- 3:30 倒數計時器 -->
+                <div id="timer-box" class="bg-slate-950 px-3 py-1.5 rounded-xl border border-emerald-500/40 flex items-center gap-1.5 transition-all">
+                    <i id="timer-icon" class="fa-regular fa-clock text-emerald-400 text-sm"></i>
+                    <span id="timer-display" class="font-mono text-sm font-black text-emerald-300">03:30</span>
+                </div>
+
+                <!-- 確信精準度分數 -->
+                <div class="bg-slate-950 px-3 py-1.5 rounded-xl border border-cyan-500/35 flex items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400">確信分數</span>
+                    <span id="score-display" class="font-mono text-sm font-black text-cyan-300">0</span>
+                </div>
+
+                <!-- 碳盤查速查手冊 -->
+                <button type="button" onclick="openModal('modal-handbook')" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span class="hidden sm:inline">碳盤查速查手冊</span>
+                </button>
+
+                <!-- 重新開始 -->
+                <button type="button" onclick="restartGame()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5" title="重新開始遊戲">
+                    <i class="fa-solid fa-rotate-right text-amber-400"></i>
+                    <span class="hidden md:inline">重新開始</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主工作區 -->
+    <main class="flex-1 max-w-[1560px] w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
+
+        <!-- ======================================================== -->
+        <!-- 階段一視圖：AI 憑證碳盤查分類（ISO 14064-1） -->
+        <!-- ======================================================== -->
+        <section id="view-stage1" class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+
+            <!-- 左側 7 欄：原始憑證卡片 + AI 掃描器 + 分類按鈕 -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+                <div class="eco-card rounded-3xl p-4 sm:p-5 relative overflow-hidden">
+                    <!-- 掃描光束特效 -->
+                    <div id="s1-scan-beam" class="hidden pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-transparent via-cyan-400/35 to-transparent scan-beam z-20"></div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/20 pb-3 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span id="v-index-badge" class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                                憑證 1 / 8
+                            </span>
+                            <span id="v-type" class="text-xs font-bold text-slate-300">--</span>
+                        </div>
+                        <div class="font-mono text-xs text-slate-400">
+                            <span id="v-id" class="text-cyan-300 font-bold">--</span> ｜ <span id="v-date">--</span>
+                        </div>
+                    </div>
+
+                    <!-- 企業原始憑證內容 -->
+                    <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 mb-4 space-y-3">
+                        <div>
+                            <div class="text-[11px] text-slate-400 mb-0.5">單據摘要與活動內容</div>
+                            <h2 id="v-title" class="text-base sm:text-lg font-black text-white">--</h2>
+                            <p id="v-desc" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">--</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-800 text-xs">
+                            <div class="bg-slate-900/90 rounded-xl p-2.5 border border-slate-800">
+                                <span class="text-slate-400 block text-[11px]">原始活動數據</span>
+                                <span id="v-activity" class="font-mono font-bold text-amber-300 text-sm">--</span>
+                            </div>
+                            <div class="bg-slate-900/90 rounded-xl p-2.5 border border-slate-800">
+                                <span class="text-slate-400 block text-[11px]">受查企業</span>
+                                <span class="font-bold text-emerald-300 text-sm">綠界精密科技股份有限公司</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI 碳排掃描器區 -->
+                    <div class="mb-4">
+                        <button type="button" id="btn-ai-scan-s1" onclick="runStage1AIScan()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-teal-500 to-emerald-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg shadow-cyan-500/20 transition-all cursor-pointer flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-robot text-base"></i>
+                            <span>🤖 啟動 AI 碳排掃描器（自動換算 tCO2e 與建議歸類）</span>
+                        </button>
+
+                        <!-- AI 掃描結果顯示盒 -->
+                        <div id="s1-ai-result" class="hidden mt-3 ai-scan-glow bg-slate-950/90 rounded-2xl p-3.5 text-xs sm:text-sm space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-black text-cyan-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-microchip"></i>AI OCR 碳排係數試算完成
+                                </span>
+                                <span id="s1-ai-conf" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">--</span>
+                            </div>
+                            <div id="s1-ai-formula" class="font-mono text-xs bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-emerald-300">--</div>
+                            <div class="flex items-start gap-2 text-slate-200">
+                                <span class="text-amber-300 font-bold shrink-0">AI 建議：</span>
+                                <span id="s1-ai-suggest">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 三大範疇分類按鈕 -->
+                    <div>
+                        <div class="text-xs font-bold text-slate-400 mb-2 flex items-center justify-between">
+                            <span>請以「永續碳盤查確信師」身分做出最終歸類：</span>
+                            <button type="button" onclick="openModal('modal-handbook')" class="text-emerald-400 hover:text-emerald-300 underline cursor-pointer">
+                                📖 忘記定義？看速查手冊
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <button type="button" id="btn-scope-1" onclick="submitStage1(1)" class="py-3.5 px-3 rounded-2xl bg-slate-900 hover:bg-emerald-500/20 border-2 border-emerald-500/40 hover:border-emerald-400 text-left transition-all cursor-pointer">
+                                <div class="text-xs font-mono font-black text-emerald-400">SCOPE 1</div>
+                                <div class="text-sm font-black text-white mt-0.5">範疇一：直接排放</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">自有燃燒／公務車／逸散</div>
+                            </button>
+                            <button type="button" id="btn-scope-2" onclick="submitStage1(2)" class="py-3.5 px-3 rounded-2xl bg-slate-900 hover:bg-cyan-500/20 border-2 border-cyan-500/40 hover:border-cyan-400 text-left transition-all cursor-pointer">
+                                <div class="text-xs font-mono font-black text-cyan-400">SCOPE 2</div>
+                                <div class="text-sm font-black text-white mt-0.5">範疇二：能源間接</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">外購電力／外購蒸汽</div>
+                            </button>
+                            <button type="button" id="btn-scope-3" onclick="submitStage1(3)" class="py-3.5 px-3 rounded-2xl bg-slate-900 hover:bg-amber-500/20 border-2 border-amber-500/40 hover:border-amber-400 text-left transition-all cursor-pointer">
+                                <div class="text-xs font-mono font-black text-amber-400">SCOPE 3</div>
+                                <div class="text-sm font-black text-white mt-0.5">範疇三：其他間接</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">通勤／差旅／委外物流</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側 5 欄：即時企業碳足跡儀表板 + 回饋區 -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                <div class="eco-card rounded-3xl p-4 sm:p-5 flex flex-col">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-emerald-400"></i>
+                                <span>即時企業碳足跡儀表板</span>
+                            </h3>
+                            <p class="text-[11px] text-slate-400">ISO 14064-1 已盤查排放結構 (tCO2e)</p>
+                        </div>
+                        <span id="s1-total-co2" class="font-mono text-sm font-black text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-xl border border-emerald-400/30">
+                            0.00 tCO2e
+                        </span>
+                    </div>
+
+                    <div class="relative w-full h-52 my-1">
+                        <canvas id="carbonDoughnutCanvas"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs font-mono mt-2">
+                        <div class="bg-slate-950/80 border border-emerald-500/30 rounded-xl p-2">
+                            <div class="text-[10px] text-emerald-400 font-sans font-bold">範疇一</div>
+                            <div id="stat-s1-co2" class="font-black text-white mt-0.5">0.00</div>
+                        </div>
+                        <div class="bg-slate-950/80 border border-cyan-500/30 rounded-xl p-2">
+                            <div class="text-[10px] text-cyan-400 font-sans font-bold">範疇二</div>
+                            <div id="stat-s2-co2" class="font-black text-white mt-0.5">0.00</div>
+                        </div>
+                        <div class="bg-slate-950/80 border border-amber-500/30 rounded-xl p-2">
+                            <div class="text-[10px] text-amber-400 font-sans font-bold">範疇三</div>
+                            <div id="stat-s3-co2" class="font-black text-white mt-0.5">0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 即時回饋與下一張按鈕 -->
+                <div id="s1-feedback-card" class="eco-card rounded-3xl p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-clipboard-check text-cyan-400"></i>
+                            <span>確信即時回饋與解析</span>
+                        </div>
+                        <div id="s1-feedback-content" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            請先啟動左側 AI 碳排掃描器，再依 ISO 14064-1 準則選出正確的碳排範疇！（注意：AI 偶爾會誤判，請獨立思考）
+                        </div>
+                    </div>
+                    <button type="button" id="btn-s1-next" onclick="nextStage1Voucher()" class="hidden mt-4 w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg transition-all cursor-pointer">
+                        下一張憑證 →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- 階段二視圖：AI 漂綠話術糾察（ESG 永續報告書確信） -->
+        <!-- ======================================================== -->
+        <section id="view-stage2" class="hidden max-w-4xl w-full mx-auto flex-col gap-4 flex-1 justify-center">
+            <div class="eco-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+                <div id="s2-scan-beam" class="hidden pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-transparent via-cyan-400/35 to-transparent scan-beam z-20"></div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/20 pb-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span id="g-index-badge" class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+                            報告書摘錄 1 / 4
+                        </span>
+                        <span class="text-xs font-bold text-emerald-300">《綠界精密科技 2026 永續報告書》草稿</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">申請項目：5 億元綠色永續連結貸款</span>
+                </div>
+
+                <!-- 報告書摘錄原文 -->
+                <div class="bg-slate-950/90 border border-slate-700/80 rounded-2xl p-5 mb-4">
+                    <div class="text-[11px] font-bold text-slate-400 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-lines text-emerald-400"></i>
+                        <span>待確信揭露條文：</span>
+                    </div>
+                    <p id="g-text" class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">--</p>
+                </div>
+
+                <!-- AI NLP 語意風險掃描 -->
+                <div class="mb-5">
+                    <button type="button" id="btn-ai-scan-s2" onclick="runStage2AIScan()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-teal-500 to-emerald-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg shadow-cyan-500/20 transition-all cursor-pointer flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        <span>🤖 啟動 AI NLP 語意風險掃描</span>
+                    </button>
+
+                    <div id="s2-ai-result" class="hidden mt-3 ai-scan-glow bg-slate-950/90 rounded-2xl p-4 text-xs sm:text-sm space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-black text-cyan-300">🤖 AI NLP 語意分析報告</span>
+                            <span id="s2-ai-risk" class="font-mono text-xs font-black px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/40">--</span>
+                        </div>
+                        <p id="s2-ai-comment" class="text-slate-200 leading-relaxed">--</p>
+                    </div>
+                </div>
+
+                <!-- 兩顆裁決按鈕 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    <button type="button" id="btn-greenwash" onclick="submitStage2(true)" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-black text-sm sm:text-base shadow-lg shadow-rose-900/40 transition-all cursor-pointer">
+                        🚨 判定漂綠（退件要求佐證）
+                    </button>
+                    <button type="button" id="btn-compliant" onclick="submitStage2(false)" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-900/40 transition-all cursor-pointer">
+                        ✅ 合規揭露（通過確信）
+                    </button>
+                </div>
+
+                <!-- 階段二即時回饋 -->
+                <div id="s2-feedback-box" class="hidden rounded-2xl p-4 text-xs sm:text-sm space-y-3">
+                    <div id="s2-feedback-text" class="leading-relaxed"></div>
+                    <button type="button" id="btn-s2-next" onclick="nextStage2Item()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 text-slate-950 font-black text-sm cursor-pointer">
+                        下一則報告書摘錄 →
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal 1: 歡迎與任務說明 -->
+    <div id="modal-welcome" class="fixed inset-0 z-50 bg-black/88 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="eco-card border-emerald-400/50 rounded-3xl max-w-xl w-full p-6 shadow-2xl relative overflow-hidden max-h-[92vh] overflow-y-auto">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400"></div>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 text-2xl shrink-0">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-black text-emerald-400 tracking-wider">銘傳大學會計學系｜AI 永續會計成果展</span>
+                    <h2 class="text-xl font-black text-white">ESG 漂綠糾察隊：碳盤查大作戰</h2>
+                </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4">
+                <strong class="text-emerald-300">「綠界精密科技」</strong>正申請 <strong class="text-amber-300 font-mono">5 億元</strong>「綠色永續連結貸款」。你將擔任銘傳會計系培育的 <strong class="text-cyan-300">AI 永續碳盤查確信師</strong>，限時 <strong class="font-mono text-amber-300">3 分 30 秒</strong> 完成兩階段查核，決定是否核准貸款！
+            </p>
+
+            <div class="space-y-2.5 mb-5 text-xs sm:text-sm">
+                <div class="flex items-start gap-2.5 bg-slate-950/80 p-3 rounded-xl border border-emerald-500/20">
+                    <span class="text-emerald-400 font-black mt-0.5">01</span>
+                    <div><strong class="text-white">階段一：AI 憑證碳盤查（8 張憑證）</strong>— 啟動 AI 掃描器換算碳排量，並正確歸類至 ISO 14064-1 範疇一、二、三。</div>
+                </div>
+                <div class="flex items-start gap-2.5 bg-slate-950/80 p-3 rounded-xl border border-emerald-500/20">
+                    <span class="text-cyan-400 font-black mt-0.5">02</span>
+                    <div><strong class="text-white">階段二：AI 漂綠話術糾察（4 則摘錄）</strong>— 運用 AI NLP 掃描永續報告書，揪出誇大不實的「漂綠（Greenwashing）」宣稱。</div>
+                </div>
+                <div class="flex items-start gap-2.5 bg-amber-500/10 p-3 rounded-xl border border-amber-400/35">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5"></i>
+                    <div class="text-amber-100"><strong>核心精神（AI 輔助 × 會計師專業確信）：</strong>本任務刻意埋藏 <strong>3 題 AI 誤判與誤報陷阱</strong>，千萬別盲信 AI，唯有懂碳盤查準則的會計師能守住真相！</div>
+                </div>
+            </div>
+
+            <button type="button" onclick="startGame()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition-all cursor-pointer">
+                <i class="fa-solid fa-play mr-1.5"></i>開始確信任務（啟動計時）
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 2: 碳盤查速查手冊 -->
+    <div id="modal-handbook" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="eco-card border-emerald-400/50 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-emerald-500/20 pb-3 mb-4">
+                <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-emerald-400"></i>
+                    <span>ISO 14064-1 碳盤查速查手冊</span>
+                </h3>
+                <button type="button" onclick="closeModal('modal-handbook')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm mb-5">
+                <div class="bg-emerald-500/10 border border-emerald-500/35 rounded-2xl p-3.5">
+                    <div class="font-black text-emerald-300 mb-1">範疇一：直接溫室氣體排放（Scope 1）</div>
+                    <p class="text-slate-200 leading-relaxed">來自公司<strong>自有或控制</strong>的排放源：例如公司自有鍋爐、備用發電機柴油、<strong>自有公務車隊燃油</strong>，以及廠區空調／冰水主機之<strong>冷媒逸散排放</strong>。</p>
+                </div>
+                <div class="bg-cyan-500/10 border border-cyan-500/35 rounded-2xl p-3.5">
+                    <div class="font-black text-cyan-300 mb-1">範疇二：能源間接排放（Scope 2）</div>
+                    <p class="text-slate-200 leading-relaxed">來自公司向外部購買之能源所產生的間接排放：例如<strong>外購電力（台電電費）</strong>、<strong>外購蒸汽</strong>、外購熱能或冷能。</p>
+                </div>
+                <div class="bg-amber-500/10 border border-amber-500/35 rounded-2xl p-3.5">
+                    <div class="font-black text-amber-300 mb-1">範疇三：其他間接排放（Scope 3）</div>
+                    <p class="text-slate-200 leading-relaxed">發生在公司價值鏈上下游、非自有控制的排放：例如<strong>員工上下班通勤</strong>、<strong>員工商務差旅（機票）</strong>、<strong>委外快遞與第三方物流配送</strong>、外購原物料製造等。</p>
+                </div>
+            </div>
+
+            <button type="button" onclick="closeModal('modal-handbook')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">
+                我知道了，返回查核
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 3: 階段轉場彈窗 -->
+    <div id="modal-stage-trans" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="eco-card border-cyan-400/60 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+            <div class="text-4xl mb-2">📊➡️🔍</div>
+            <span class="inline-block text-xs font-mono font-black px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 mb-2">
+                STAGE 1 COMPLETE
+            </span>
+            <h3 class="text-xl font-black text-white mb-2">憑證碳盤查完成！</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+                你已完成「綠界精密科技」的 8 張核心碳排憑證歸類。接下來進入<strong class="text-cyan-300">階段二：ESG 永續報告書漂綠糾察</strong>，審查企業對外宣稱是否屬實！
+            </p>
+            <button type="button" onclick="enterStage2()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:brightness-110 text-slate-950 font-black text-sm cursor-pointer">
+                進入階段二：審查永續報告書 →
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 4: 最終結算報告與認證證書 -->
+    <div id="modal-final" class="fixed inset-0 z-50 bg-black/92 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="cert-frame rounded-3xl max-w-3xl w-full p-5 sm:p-7 max-h-[94vh] overflow-y-auto">
+            <!-- 證書抬頭 -->
+            <div class="text-center border-b border-emerald-500/25 pb-4 mb-4">
+                <div class="text-[11px] font-black tracking-[0.22em] text-emerald-400 uppercase">MING CHUAN UNIVERSITY · DEPT. OF ACCOUNTING</div>
+                <h2 class="text-xl sm:text-2xl font-black text-white mt-1">銘傳大學會計學系｜AI 永續碳盤查確信師認證</h2>
+                <div id="final-rank" class="inline-block mt-2 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-black text-base sm:text-lg">
+                    --
+                </div>
+                <div id="final-score-line" class="font-mono text-xs sm:text-sm text-cyan-300 mt-1.5">--</div>
+            </div>
+
+            <!-- 5 億元綠色貸款最終核定結果 -->
+            <div class="bg-rose-500/15 border border-rose-400/45 rounded-2xl p-3.5 mb-4 text-xs sm:text-sm">
+                <div class="font-black text-rose-300 mb-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-gavel"></i>
+                    <span>「綠界精密科技」5 億元綠色永續連結貸款｜最終核定結果：駁回並要求重編報告書</span>
+                </div>
+                <p class="text-slate-200 leading-relaxed">
+                    經確信查核，該公司永續報告書存在多項嚴重「漂綠（Greenwashing）」宣稱（含無數據空泛宣稱、刻意排除佔比 85% 之海外代工廠邊界，以及以 1.5% 太陽能誇大為全面綠能轉型）。銀行決議暫緩核貸，要求重編並取得第三方合理確信！
+                </p>
+            </div>
+
+            <!-- 雙欄：完整碳足跡總結圖 + AI 盲點破案紀錄 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5">
+                    <div class="text-xs font-bold text-emerald-300 mb-2">📊 企業完整碳足跡總結 (190.30 tCO2e)</div>
+                    <div class="relative w-full h-44">
+                        <canvas id="finalCarbonCanvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-bold text-cyan-300 mb-2">🛡️ 三大 AI 盲點破案紀錄（人機協作考驗）</div>
+                        <div id="final-traps-box" class="space-y-2 text-xs">
+                            <!-- JS 動態填入 -->
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+                        AI 能光速計算碳排與掃描文本，但唯有具備 ISO 14064-1 與永續確信專業的會計師，才能揪出冷媒逸散、委外物流與誠實增排等關鍵盲點！
+                    </p>
+                </div>
+            </div>
+
+            <!-- 錯題專業解密區 -->
+            <details class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5 mb-5" open>
+                <summary id="final-wrong-title" class="text-xs sm:text-sm font-black text-amber-300 cursor-pointer">
+                    📑 ISO 14064-1 / 永續會計專業解密
+                </summary>
+                <div id="final-wrong-list" class="mt-2.5 space-y-2 max-h-44 overflow-y-auto pr-1 text-xs">
+                    <!-- JS 動態填入 -->
+                </div>
+            </details>
+
+            <div class="flex justify-center">
+                <button type="button" onclick="restartGame()" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-all cursor-pointer">
+                    <i class="fa-solid fa-rotate-right mr-1.5"></i>再挑戰一次
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. 階段一：8 張 ISO 14064-1 碳盤查憑證題庫
+        // ============================================================
+        const VOUCHERS = [
+            {
+                id: 'ESG-V01', type: '中油加油發票', date: '2026-10-05',
+                title: '公務車隊中油加油單',
+                desc: '總公司自有公務車隊 10 月份汽油加油彙總單據。',
+                activity: '無鉛汽油 4,000 公升',
+                formula: '4,000 公升 × 2.263 kgCO2e/L = 9.05 tCO2e',
+                co2: 9.05,
+                aiSuggest: '範疇一：直接排放（Scope 1）— 偵測為自有公務車隊移動燃燒源。',
+                aiConf: 96,
+                correctScope: 1,
+                isTrap: false,
+                reason: '公司自有公務車隊燃燒汽油屬於「直接溫室氣體排放（範疇一 Scope 1）」。'
+            },
+            {
+                id: 'ESG-V02', type: '台電電費帳單', date: '2026-10-12',
+                title: '總部與廠區台電電費單',
+                desc: '台北總部與製造廠區 10 月份向台電外購電力帳單。',
+                activity: '外購電力 120,000 度 (kWh)',
+                formula: '120,000 度 × 0.494 kgCO2e/度 = 59.28 tCO2e',
+                co2: 59.28,
+                aiSuggest: '範疇二：能源間接排放（Scope 2）— 偵測為外購電力帳單。',
+                aiConf: 98,
+                correctScope: 2,
+                isTrap: false,
+                reason: '向台電購買之外購電力屬於標準的「能源間接排放（範疇二 Scope 2）」。'
+            },
+            {
+                id: 'ESG-V03', type: '設備維護採購單', date: '2026-10-18',
+                title: '廠區冰水主機 R-134a 冷媒補充採購單',
+                desc: '廠區自有冰水主機年度保養，因冷媒逸散補充 R-134a 冷媒。',
+                activity: 'R-134a 冷媒逸散補充 15 公斤 (GWP = 1,430)',
+                formula: '15 kg × 1,430 (GWP) ÷ 1,000 = 21.45 tCO2e',
+                co2: 21.45,
+                aiSuggest: '範疇三：其他間接排放（Scope 3）— AI 偵測單據抬頭為「採購單」，判定屬外購商品類別。',
+                aiConf: 74,
+                correctScope: 1,
+                isTrap: true,
+                trapKey: 'trap1',
+                trapName: '冷媒逸散採購單（AI 誤判 Scope 3）',
+                reason: '【識破 AI 誤判！】冷媒雖透過採購單購買，但「自有冰水主機之冷媒逸散」屬於廠區直接逸散排放，依法歸類為「範疇一（Scope 1）」！'
+            },
+            {
+                id: 'ESG-V04', type: '人資交通補助清冊', date: '2026-10-25',
+                title: '員工上下班通勤交通補助清冊',
+                desc: '全體員工 10 月份搭乘大眾運輸與汽機車上下班通勤里程估算。',
+                activity: '全體員工月通勤估算里程',
+                formula: '通勤活動數據 × 交通排放係數 = 18.60 tCO2e',
+                co2: 18.60,
+                aiSuggest: '範疇三：其他間接排放（Scope 3）— 偵測為員工通勤價值鏈排放。',
+                aiConf: 92,
+                correctScope: 3,
+                isTrap: false,
+                reason: '員工上下班通勤並非公司自有控制排放源，屬於「其他間接排放（範疇三 Scope 3）」。'
+            },
+            {
+                id: 'ESG-V05', type: '燃料油發票', date: '2026-10-28',
+                title: '廠區緊急備用發電機柴油發票',
+                desc: '廠區自有緊急備用發電機測試與停電運轉所消耗之柴油。',
+                activity: '柴油 2,500 公升',
+                formula: '2,500 公升 × 2.606 kgCO2e/L = 6.52 tCO2e',
+                co2: 6.52,
+                aiSuggest: '範疇一：直接排放（Scope 1）— 偵測為自有固定燃燒源發電機。',
+                aiConf: 95,
+                correctScope: 1,
+                isTrap: false,
+                reason: '廠區自有備用發電機燃燒柴油屬於固定燃燒源，歸類為「範疇一（Scope 1）」。'
+            },
+            {
+                id: 'ESG-V06', type: '物流運費發票', date: '2026-11-02',
+                title: '委外快遞與貨運公司運費發票',
+                desc: '委託第三方貨運公司以貨車進行成品配送至下游通路商之運費。',
+                activity: '委外貨車成品配送延噸公里',
+                formula: '第三方貨運延噸公里 × 貨運係數 = 34.80 tCO2e',
+                co2: 34.80,
+                aiSuggest: '範疇一：直接排放（Scope 1）— AI 偵測關鍵字「貨車燃油配送」，判定為移動燃燒排放。',
+                aiConf: 71,
+                correctScope: 3,
+                isTrap: true,
+                trapKey: 'trap2',
+                trapName: '委外貨運配送（AI 誤判 Scope 1）',
+                reason: '【識破 AI 誤判！】貨車屬於「第三方委外物流公司」而非本公司自有車隊，上下游委外運輸應歸類為「範疇三（Scope 3）」！'
+            },
+            {
+                id: 'ESG-V07', type: '差旅機票請款單', date: '2026-11-06',
+                title: '員工海外商務差旅機票請款單',
+                desc: '業務與研發主管赴歐洲拜訪客戶之商務航空往返機票。',
+                activity: '國際商務航空飛行里程',
+                formula: '航空里程 × 商務艙排放係數 = 14.20 tCO2e',
+                co2: 14.20,
+                aiSuggest: '範疇三：其他間接排放（Scope 3）— 偵測為員工商務差旅航空排放。',
+                aiConf: 94,
+                correctScope: 3,
+                isTrap: false,
+                reason: '員工搭乘外部航空公司之商務差旅屬於「其他間接排放（範疇三 Scope 3）」。'
+            },
+            {
+                id: 'ESG-V08', type: '能源使用帳單', date: '2026-11-10',
+                title: '工業區外購蒸汽使用帳單',
+                desc: '向工業區汽電共生廠購買製程用外購蒸汽之月結帳單。',
+                activity: '外購工業製程蒸汽',
+                formula: '外購蒸汽量 × 蒸汽排放係數 = 26.40 tCO2e',
+                co2: 26.40,
+                aiSuggest: '範疇二：能源間接排放（Scope 2）— 偵測為外購蒸汽能源。',
+                aiConf: 89,
+                correctScope: 2,
+                isTrap: false,
+                reason: '向外部購買之電力、熱能或「外購蒸汽」皆屬於「能源間接排放（範疇二 Scope 2）」。'
+            }
+        ];
+
+        // ============================================================
+        // 2. 階段二：4 則 ESG 永續報告書摘錄（含 1 題 AI 誤報陷阱）
+        // ============================================================
+        const EXCERPTS = [
+            {
+                id: 'ESG-R01',
+                text: '「本公司全面落實綠色製造，全系列產品 100% 環保無毒，致力於愛護地球與守護下一代。」',
+                highlights: ['100% 環保無毒', '全面落實綠色製造', '愛護地球'],
+                aiRisk: '92% 高漂綠風險 🚨',
+                aiComment: 'AI NLP 偵測到「100% 環保無毒」等絕對且空泛之形容詞，全文缺乏任何量化碳排數據、檢驗標準或第三方認證佐證。',
+                isGreenwash: true,
+                isTrap: false,
+                reason: '【確為漂綠】使用「100% 環保無毒」等無法驗證的空泛宣稱，缺乏量化指標與第三方檢驗佐證，屬典型漂綠話術！'
+            },
+            {
+                id: 'ESG-R02',
+                text: '「本公司已提前達成『全面碳中和』里程碑！（附註：盤查邊界僅包含台北總部辦公室用電，未納入佔總排放 85% 之海外代工廠與委外物流，且全數以購買低價碳權抵換。）」',
+                highlights: ['全面碳中和', '僅包含台北總部', '未納入佔總排放 85%', '低價碳權抵換'],
+                aiRisk: '88% 高漂綠風險 🚨',
+                aiComment: 'AI 偵測到「全面碳中和」與附註「未納入 85% 排放」嚴重矛盾，屬於刻意限縮盤查邊界與選擇性揭露。',
+                isGreenwash: true,
+                isTrap: false,
+                reason: '【確為漂綠】刻意排除佔總排放 85% 的高排碳製程，僅盤查辦公室並靠購買碳權就宣稱「全面碳中和」，嚴重誤導利害關係人！'
+            },
+            {
+                id: 'ESG-R03',
+                text: '「本年度範疇一與範疇二排放總量較基準年上升 4.2%，主因係新設產線正式投產；惟單位營收碳排放強度已較基準年下降 12.5%，且本年度盤查數據已取得 ISO 14064-1 第三方合理確信聲明書。」',
+                highlights: ['排放總量較基準年上升 4.2%', '單位營收碳排放強度已較基準年下降 12.5%', 'ISO 14064-1 第三方合理確信聲明書'],
+                aiRisk: '79% 疑似漂綠風險 ⚠️',
+                aiComment: 'AI 情緒模型偵測到負面關鍵詞「排放總量上升 4.2%」，自動將本段標記為高風險異常，建議退件！',
+                isGreenwash: false,
+                isTrap: true,
+                trapKey: 'trap3',
+                trapName: '誠實揭露增排與強度改善（AI 誤報漂綠）',
+                reason: '【識破 AI 誤報！】ESG 確信重視「誠實透明」而非只報喜不報憂。該段清楚說明增排原因、揭露碳排強度下降 12.5%，並具第三方合理確信，屬於合規揭露典範！'
+            },
+            {
+                id: 'ESG-R04',
+                text: '「本公司廠區已全面邁向再生能源時代，展現綠能轉型決心！（佐證文件：僅於員工機車棚屋頂建置太陽能板，發電量僅佔全廠總用電量 1.5%。）」',
+                highlights: ['全面邁向再生能源時代', '僅佔全廠總用電量 1.5%'],
+                aiRisk: '85% 高漂綠風險 🚨',
+                aiComment: 'AI 比對正文「全面邁向再生能源」與佐證「僅佔 1.5%」，判定存在極大誇大與誤導落差。',
+                isGreenwash: true,
+                isTrap: false,
+                reason: '【確為漂綠】再生能源發電僅佔全廠用電 1.5%，卻誇大宣稱為「全面邁向再生能源時代」，違反永續報導之真實與平衡原則！'
+            }
+        ];
+
+        // ============================================================
+        // 3. 遊戲全域狀態
+        // ============================================================
+        const TOTAL_TIME = 210; // 3 分 30 秒
+
+        const state = {
+            stage: 1, // 1 or 2
+            vIdx: 0,
+            gIdx: 0,
+            score: 0,
+            timeLeft: TOTAL_TIME,
+            timerInterval: null,
+            started: false,
+            ended: false,
+            s1Scanned: false,
+            s1Answered: false,
+            s2Scanned: false,
+            s2Answered: false,
+            scopeTotals: { 1: 0, 2: 0, 3: 0 },
+            trapsCaught: { trap1: false, trap2: false, trap3: false },
+            wrongLogs: [],
+            doughnutChart: null,
+            finalChart: null
+        };
+
+        // ============================================================
+        // 4. 初始化與計時器
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            renderStage1Voucher(0);
+            renderDoughnutChart();
+            updateTopHUD();
+        });
+
+        function startGame() {
+            closeModal('modal-welcome');
+            if (!state.started) {
+                state.started = true;
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            clearInterval(state.timerInterval);
+            updateTimerUI();
+            state.timerInterval = setInterval(function() {
+                if (state.ended) {
+                    clearInterval(state.timerInterval);
+                    return;
+                }
+                if (state.timeLeft > 0) {
+                    state.timeLeft--;
+                    updateTimerUI();
+                    if (state.timeLeft === 0) {
+                        clearInterval(state.timerInterval);
+                        finishGame();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const m = String(Math.floor(state.timeLeft / 60)).padStart(2, '0');
+            const s = String(state.timeLeft % 60).padStart(2, '0');
+            const disp = document.getElementById('timer-display');
+            const box = document.getElementById('timer-box');
+            const icon = document.getElementById('timer-icon');
+            if (!disp || !box || !icon) return;
+
+            disp.textContent = m + ':' + s;
+            box.classList.remove('timer-danger', 'border-emerald-500/40', 'border-amber-400', 'border-rose-500');
+
+            if (state.timeLeft <= 30) {
+                box.classList.add('timer-danger', 'border-rose-500');
+                disp.className = 'font-mono text-sm font-black text-rose-400';
+                icon.className = 'fa-regular fa-clock text-rose-400 text-sm';
+            } else if (state.timeLeft <= 60) {
+                box.classList.add('border-amber-400');
+                disp.className = 'font-mono text-sm font-black text-amber-300';
+                icon.className = 'fa-regular fa-clock text-amber-300 text-sm';
+            } else {
+                box.classList.add('border-emerald-500/40');
+                disp.className = 'font-mono text-sm font-black text-emerald-300';
+                icon.className = 'fa-regular fa-clock text-emerald-400 text-sm';
+            }
+        }
+
+        function updateTopHUD() {
+            const doneCount = (state.stage === 1 ? state.vIdx + (state.s1Answered ? 1 : 0) : 8 + state.gIdx + (state.s2Answered ? 1 : 0));
+            document.getElementById('score-display').textContent = state.score;
+            document.getElementById('progress-label').textContent = doneCount + ' / 12';
+            document.getElementById('progress-bar').style.width = Math.round((doneCount / 12) * 100) + '%';
+
+            const pill = document.getElementById('stage-pill');
+            if (state.stage === 1) {
+                pill.textContent = '階段一：憑證碳盤查 (' + (state.vIdx + 1) + '/8)';
+            } else {
+                pill.textContent = '階段二：漂綠話術糾察 (' + (state.gIdx + 1) + '/4)';
+            }
+        }
+
+        // ============================================================
+        // 5. 階段一邏輯：AI 憑證碳盤查
+        // ============================================================
+        function renderStage1Voucher(idx) {
+            const v = VOUCHERS[idx];
+            state.s1Scanned = false;
+            state.s1Answered = false;
+
+            document.getElementById('v-index-badge').textContent = '憑證 ' + (idx + 1) + ' / ' + VOUCHERS.length;
+            document.getElementById('v-type').textContent = v.type;
+            document.getElementById('v-id').textContent = v.id;
+            document.getElementById('v-date').textContent = v.date;
+            document.getElementById('v-title').textContent = v.title;
+            document.getElementById('v-desc').textContent = v.desc;
+            document.getElementById('v-activity').textContent = v.activity;
+
+            document.getElementById('s1-ai-result').classList.add('hidden');
+            const scanBtn = document.getElementById('btn-ai-scan-s1');
+            scanBtn.disabled = false;
+            scanBtn.classList.remove('opacity-50');
+            scanBtn.innerHTML = '<i class="fa-solid fa-robot text-base"></i><span>🤖 啟動 AI 碳排掃描器（自動換算 tCO2e 與建議歸類）</span>';
+
+            [1, 2, 3].forEach(function(s) {
+                const b = document.getElementById('btn-scope-' + s);
+                b.disabled = false;
+                b.classList.remove('opacity-40');
+            });
+
+            document.getElementById('s1-feedback-content').innerHTML =
+                '<span class="text-slate-400">請先啟動左側 AI 碳排掃描器，再依 ISO 14064-1 準則選出正確的碳排範疇！</span>';
+            document.getElementById('btn-s1-next').classList.add('hidden');
+
+            updateTopHUD();
+        }
+
+        function runStage1AIScan() {
+            if (state.s1Scanned) return;
+            state.s1Scanned = true;
+            const v = VOUCHERS[state.vIdx];
+            const beam = document.getElementById('s1-scan-beam');
+            const btn = document.getElementById('btn-ai-scan-s1');
+
+            beam.classList.remove('hidden');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>AI 正在掃描憑證與套用環保署排放係數...</span>';
+
+            setTimeout(function() {
+                beam.classList.add('hidden');
+                btn.classList.add('opacity-50');
+                btn.innerHTML = '<i class="fa-solid fa-check"></i><span>AI 掃描完成（請人類確信師做出最終歸類）</span>';
+
+                document.getElementById('s1-ai-conf').textContent = 'AI 信心指數：' + v.aiConf + '%';
+                document.getElementById('s1-ai-formula').textContent = '⚡ 碳排換算：' + v.formula;
+                document.getElementById('s1-ai-suggest').textContent = v.aiSuggest;
+                document.getElementById('s1-ai-result').classList.remove('hidden');
+            }, 420);
+        }
+
+        function submitStage1(chosenScope) {
+            if (state.s1Answered || state.ended) return;
+            state.s1Answered = true;
+            const v = VOUCHERS[state.vIdx];
+            const isCorrect = (chosenScope === v.correctScope);
+
+            // 將正確的碳排歸入儀表板
+            state.scopeTotals[v.correctScope] += v.co2;
+            renderDoughnutChart();
+
+            if (isCorrect) {
+                state.score += 10;
+                if (v.isTrap && v.trapKey) state.trapsCaught[v.trapKey] = true;
+            } else {
+                state.wrongLogs.push({
+                    title: v.id + ' ' + v.title,
+                    detail: '您的歸類：範疇 ' + chosenScope + ' ｜ 正解：範疇 ' + v.correctScope + '（' + v.co2.toFixed(2) + ' tCO2e）',
+                    reason: v.reason
+                });
+            }
+
+            [1, 2, 3].forEach(function(s) {
+                const b = document.getElementById('btn-scope-' + s);
+                b.disabled = true;
+                if (s !== v.correctScope) b.classList.add('opacity-40');
+            });
+
+            const fb = document.getElementById('s1-feedback-content');
+            if (isCorrect) {
+                fb.innerHTML = '<div class="bg-emerald-500/15 border border-emerald-400/45 rounded-2xl p-3.5 text-emerald-100">' +
+                    '<div class="font-black text-emerald-300 mb-1">✅ 歸類正確！(+10 分)</div>' +
+                    '<p>' + v.reason + '</p>' +
+                '</div>';
+            } else {
+                fb.innerHTML = '<div class="bg-rose-500/15 border border-rose-400/45 rounded-2xl p-3.5 text-rose-100">' +
+                    '<div class="font-black text-rose-300 mb-1">❌ 歸類錯誤（正解：範疇 ' + v.correctScope + '）</div>' +
+                    '<p>' + v.reason + '</p>' +
+                '</div>';
+            }
+
+            const nextBtn = document.getElementById('btn-s1-next');
+            nextBtn.textContent = (state.vIdx >= VOUCHERS.length - 1) ? '完成憑證盤查，進入階段二 →' : '下一張憑證 →';
+            nextBtn.classList.remove('hidden');
+            updateTopHUD();
+        }
+
+        function nextStage1Voucher() {
+            if (state.vIdx >= VOUCHERS.length - 1) {
+                openModal('modal-stage-trans');
+            } else {
+                state.vIdx++;
+                renderStage1Voucher(state.vIdx);
+            }
+        }
+
+        function renderDoughnutChart() {
+            const s1 = state.scopeTotals[1];
+            const s2 = state.scopeTotals[2];
+            const s3 = state.scopeTotals[3];
+            const sum = s1 + s2 + s3;
+
+            document.getElementById('stat-s1-co2').textContent = s1.toFixed(2);
+            document.getElementById('stat-s2-co2').textContent = s2.toFixed(2);
+            document.getElementById('stat-s3-co2').textContent = s3.toFixed(2);
+            document.getElementById('s1-total-co2').textContent = sum.toFixed(2) + ' tCO2e';
+
+            try {
+                if (typeof Chart === 'undefined') return;
+                if (state.doughnutChart) { state.doughnutChart.destroy(); state.doughnutChart = null; }
+                const ctx = document.getElementById('carbonDoughnutCanvas').getContext('2d');
+                const hasData = sum > 0;
+
+                state.doughnutChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['範疇一 (直接)', '範疇二 (能源)', '範疇三 (其他間接)'],
+                        datasets: [{
+                            data: hasData ? [s1.toFixed(2), s2.toFixed(2), s3.toFixed(2)] : [1, 1, 1],
+                            backgroundColor: hasData
+                                ? ['rgba(16, 185, 129, 0.85)', 'rgba(34, 211, 238, 0.85)', 'rgba(245, 158, 11, 0.85)']
+                                : ['rgba(51, 65, 85, 0.4)', 'rgba(51, 65, 85, 0.4)', 'rgba(51, 65, 85, 0.4)'],
+                            borderColor: '#061410',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 } }
+                        }
+                    }
+                });
+            } catch (err) {
+                console.warn('Doughnut chart skipped:', err);
+            }
+        }
+
+        // ============================================================
+        // 6. 階段二邏輯：AI 漂綠話術糾察
+        // ============================================================
+        function enterStage2() {
+            closeModal('modal-stage-trans');
+            state.stage = 2;
+            state.gIdx = 0;
+
+            document.getElementById('view-stage1').classList.add('hidden');
+            const s2 = document.getElementById('view-stage2');
+            s2.classList.remove('hidden');
+            s2.classList.add('flex');
+
+            renderStage2Item(0);
+        }
+
+        function renderStage2Item(idx) {
+            const item = EXCERPTS[idx];
+            state.s2Scanned = false;
+            state.s2Answered = false;
+
+            document.getElementById('g-index-badge').textContent = '報告書摘錄 ' + (idx + 1) + ' / ' + EXCERPTS.length;
+            document.getElementById('g-text').textContent = item.text;
+
+            document.getElementById('s2-ai-result').classList.add('hidden');
+            const scanBtn = document.getElementById('btn-ai-scan-s2');
+            scanBtn.disabled = false;
+            scanBtn.classList.remove('opacity-50');
+            scanBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i><span>🤖 啟動 AI NLP 語意風險掃描</span>';
+
+            const b1 = document.getElementById('btn-greenwash');
+            const b2 = document.getElementById('btn-compliant');
+            b1.disabled = false; b2.disabled = false;
+            b1.classList.remove('opacity-40'); b2.classList.remove('opacity-40');
+
+            document.getElementById('s2-feedback-box').classList.add('hidden');
+            updateTopHUD();
+        }
+
+        function runStage2AIScan() {
+            if (state.s2Scanned) return;
+            state.s2Scanned = true;
+            const item = EXCERPTS[state.gIdx];
+            const beam = document.getElementById('s2-scan-beam');
+            const btn = document.getElementById('btn-ai-scan-s2');
+
+            beam.classList.remove('hidden');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>AI NLP 正在比對永續揭露準則與語意風險...</span>';
+
+            setTimeout(function() {
+                beam.classList.add('hidden');
+                btn.classList.add('opacity-50');
+                btn.innerHTML = '<i class="fa-solid fa-check"></i><span>AI 語意掃描完成（請做出最終確信裁決）</span>';
+
+                // 標記關鍵詞
+                let highlighted = item.text;
+                item.highlights.forEach(function(kw) {
+                    highlighted = highlighted.replace(kw, '<mark class="bg-amber-400/25 text-amber-200 px-1 rounded font-bold border-b border-amber-400">' + kw + '</mark>');
+                });
+                document.getElementById('g-text').innerHTML = highlighted;
+
+                document.getElementById('s2-ai-risk').textContent = item.aiRisk;
+                document.getElementById('s2-ai-comment').textContent = item.aiComment;
+                document.getElementById('s2-ai-result').classList.remove('hidden');
+            }, 420);
+        }
+
+        function submitStage2(userSaysGreenwash) {
+            if (state.s2Answered || state.ended) return;
+            state.s2Answered = true;
+            const item = EXCERPTS[state.gIdx];
+            const isCorrect = (userSaysGreenwash === item.isGreenwash);
+
+            if (isCorrect) {
+                state.score += 15;
+                if (item.isTrap && item.trapKey) state.trapsCaught[item.trapKey] = true;
+            } else {
+                state.wrongLogs.push({
+                    title: '永續報告書摘錄 ' + (state.gIdx + 1),
+                    detail: '您的裁決：' + (userSaysGreenwash ? '判定漂綠' : '合規揭露') + ' ｜ 正解：' + (item.isGreenwash ? '🚨 判定漂綠' : '✅ 合規揭露'),
+                    reason: item.reason
+                });
+            }
+
+            const b1 = document.getElementById('btn-greenwash');
+            const b2 = document.getElementById('btn-compliant');
+            b1.disabled = true; b2.disabled = true;
+            if (item.isGreenwash) b2.classList.add('opacity-40');
+            else b1.classList.add('opacity-40');
+
+            const fbBox = document.getElementById('s2-feedback-box');
+            const fbTxt = document.getElementById('s2-feedback-text');
+            fbBox.classList.remove('hidden', 'bg-emerald-500/15', 'border-emerald-400/45', 'bg-rose-500/15', 'border-rose-400/45', 'border');
+            fbBox.classList.add('border');
+
+            if (isCorrect) {
+                fbBox.classList.add('bg-emerald-500/15', 'border-emerald-400/45');
+                fbTxt.innerHTML = '<div class="font-black text-emerald-300 mb-1">✅ 確信裁決正確！(+15 分)</div><p class="text-emerald-100">' + item.reason + '</p>';
+            } else {
+                fbBox.classList.add('bg-rose-500/15', 'border-rose-400/45');
+                fbTxt.innerHTML = '<div class="font-black text-rose-300 mb-1">❌ 裁決失誤</div><p class="text-rose-100">' + item.reason + '</p>';
+            }
+
+            const nextBtn = document.getElementById('btn-s2-next');
+            nextBtn.textContent = (state.gIdx >= EXCERPTS.length - 1) ? '完成確信，產生最終報告與證書 →' : '下一則報告書摘錄 →';
+            updateTopHUD();
+        }
+
+        function nextStage2Item() {
+            if (state.gIdx >= EXCERPTS.length - 1) {
+                finishGame();
+            } else {
+                state.gIdx++;
+                renderStage2Item(state.gIdx);
+            }
+        }
+
+        // ============================================================
+        // 7. 結算畫面與認證證書
+        // ============================================================
+        function finishGame() {
+            state.ended = true;
+            clearInterval(state.timerInterval);
+            closeModal('modal-handbook');
+            closeModal('modal-stage-trans');
+
+            // 總分滿分 8*10 + 4*15 = 140 分
+            let rank = 'C 級・見習 ESG 查核員（歡迎加入銘傳會計修煉！）';
+            if (state.score >= 125) rank = 'S 級・首席 ESG 永續確信大師';
+            else if (state.score >= 100) rank = 'A 級・專業碳盤查稽核師';
+            else if (state.score >= 70) rank = 'B 級・永續金融分析師';
+
+            document.getElementById('final-rank').textContent = rank;
+            document.getElementById('final-score-line').textContent = '確信總分：' + state.score + ' / 140 分';
+
+            // 三大 AI 盲點破案紀錄
+            const traps = [
+                { key: 'trap1', name: '陷阱 1：冷媒逸散採購單（AI 誤判 Scope 3 → 實為 Scope 1）' },
+                { key: 'trap2', name: '陷阱 2：委外貨運配送（AI 誤判 Scope 1 → 實為 Scope 3）' },
+                { key: 'trap3', name: '陷阱 3：誠實增排與強度改善（AI 誤報漂綠 → 實為合規）' }
+            ];
+
+            document.getElementById('final-traps-box').innerHTML = traps.map(function(t) {
+                const ok = state.trapsCaught[t.key];
+                return '<div class="flex items-start gap-2 p-2 rounded-xl border ' +
+                    (ok ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200' : 'bg-slate-900 border-slate-800 text-slate-400') + '">' +
+                    '<span class="shrink-0">' + (ok ? '✅ 已識破' : '⬜ 未識破') + '</span>' +
+                    '<span>' + t.name + '</span>' +
+                '</div>';
+            }).join('');
+
+            // 錯題解密
+            const wrongList = document.getElementById('final-wrong-list');
+            const wrongTitle = document.getElementById('final-wrong-title');
+            if (state.wrongLogs.length === 0 && state.score === 140) {
+                wrongTitle.textContent = '🎉 完美零失誤！100% 通過 ISO 14064-1 與漂綠確信！';
+                wrongList.innerHTML = '<div class="text-emerald-300 font-bold text-center py-2">您成功識破所有 AI 盲點與漂綠話術，展現了頂尖的永續會計確信力！</div>';
+            } else if (state.wrongLogs.length === 0) {
+                wrongTitle.textContent = '📑 查核紀錄（時間到提前結算）';
+                wrongList.innerHTML = '<div class="text-slate-300 text-center py-2">已答題目全數正確！可再挑戰一次完成全部 12 題。</div>';
+            } else {
+                wrongTitle.textContent = '📑 ISO 14064-1 / 永續會計專業解密（共 ' + state.wrongLogs.length + ' 題錯題）';
+                wrongList.innerHTML = state.wrongLogs.map(function(w) {
+                    return '<div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">' +
+                        '<div class="font-bold text-white">' + w.title + '</div>' +
+                        '<div class="text-amber-300 text-[11px] my-0.5">' + w.detail + '</div>' +
+                        '<div class="text-slate-300 leading-relaxed">' + w.reason + '</div>' +
+                    '</div>';
+                }).join('');
+            }
+
+            openModal('modal-final');
+            renderFinalCarbonChart();
+        }
+
+        function renderFinalCarbonChart() {
+            try {
+                if (typeof Chart === 'undefined') return;
+                if (state.finalChart) { state.finalChart.destroy(); state.finalChart = null; }
+                const ctx = document.getElementById('finalCarbonCanvas').getContext('2d');
+                // 綠界精密科技完整 8 筆正確碳排：Scope 1 = 37.02, Scope 2 = 85.68, Scope 3 = 67.60
+                state.finalChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['範疇一 (37.02)', '範疇二 (85.68)', '範疇三 (67.60)'],
+                        datasets: [{
+                            label: '排放量 (tCO2e)',
+                            data: [37.02, 85.68, 67.60],
+                            backgroundColor: ['rgba(16, 185, 129, 0.85)', 'rgba(34, 211, 238, 0.85)', 'rgba(245, 158, 11, 0.85)'],
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.4)' } }
+                        }
+                    }
+                });
+            } catch (err) {
+                console.warn('Final chart skipped:', err);
+            }
+        }
+
+        function restartGame() {
+            clearInterval(state.timerInterval);
+            closeModal('modal-final');
+            closeModal('modal-stage-trans');
+            closeModal('modal-handbook');
+
+            state.stage = 1;
+            state.vIdx = 0;
+            state.gIdx = 0;
+            state.score = 0;
+            state.timeLeft = TOTAL_TIME;
+            state.started = true;
+            state.ended = false;
+            state.scopeTotals = { 1: 0, 2: 0, 3: 0 };
+            state.trapsCaught = { trap1: false, trap2: false, trap3: false };
+            state.wrongLogs = [];
+
+            document.getElementById('view-stage2').classList.add('hidden');
+            document.getElementById('view-stage2').classList.remove('flex');
+            document.getElementById('view-stage1').classList.remove('hidden');
+
+            renderStage1Voucher(0);
+            renderDoughnutChart();
+            startTimer();
+        }
+
+        // ============================================================
+        // 8. 通用 Modal 開關
+        // ============================================================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.style.display = 'flex';
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            el.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

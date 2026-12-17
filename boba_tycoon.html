@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>銘傳大學會計學系｜AI 奶茶店大亨：損益兩平生存戰</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #120e0c;
+            color: #faf7f5;
+            background-image:
+                radial-gradient(circle at 10% 15%, rgba(245, 158, 11, 0.12), transparent 30%),
+                radial-gradient(circle at 90% 18%, rgba(6, 182, 212, 0.10), transparent 30%),
+                radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.06), transparent 32%);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #120e0c; }
+        ::-webkit-scrollbar-thumb { background: #443832; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #5c4d45; }
+
+        .boba-card {
+            background: rgba(26, 21, 18, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(245, 158, 11, 0.22);
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        .ai-card {
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(34, 211, 238, 0.28);
+            box-shadow: 0 0 24px rgba(34, 211, 238, 0.08);
+        }
+
+        /* 自訂滑桿樣式 */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #29211d;
+            height: 8px;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            border: 2px solid #fffbeb;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+
+        .cert-border {
+            background: linear-gradient(145deg, rgba(28, 22, 18, 0.98) 0%, rgba(15, 23, 42, 0.96) 100%);
+            border: 2px solid rgba(245, 158, 11, 0.7);
+            box-shadow: 0 0 45px rgba(245, 158, 11, 0.22), inset 0 0 24px rgba(34, 211, 238, 0.12);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- 頂部導覽列與 KPI 狀態列 -->
+    <header class="sticky top-0 z-30 bg-[#140f0d]/92 backdrop-blur-md border-b border-amber-500/25 shadow-xl">
+        <div class="max-w-[1560px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- 品牌識別 -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-cyan-400 p-[2px] shadow-lg shadow-amber-500/20 shrink-0">
+                    <div class="w-full h-full bg-[#1a1411] rounded-[10px] flex items-center justify-center text-xl">
+                        🧋
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 tracking-wider">
+                            銘傳大學會計學系
+                        </span>
+                        <span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                            管理會計 × AI 決策模擬
+                        </span>
+                    </div>
+                    <h1 class="text-sm sm:text-base font-black text-white tracking-wide mt-0.5">
+                        AI 奶茶店大亨：<span class="text-amber-300">損益兩平生存戰</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- 5 大核心 KPI 狀態列 -->
+            <div class="flex items-center flex-wrap gap-2">
+                <div class="bg-[#211a16] px-2.5 sm:px-3 py-1.5 rounded-xl border border-amber-500/30 flex items-center gap-1.5">
+                    <span class="text-[11px] text-amber-200/70">月份</span>
+                    <span id="kpi-month" class="font-mono text-xs sm:text-sm font-black text-amber-300">1 / 4</span>
+                </div>
+
+                <div class="bg-[#211a16] px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-500/35 flex items-center gap-1.5" title="任一月底期末現金低於 $0 即破產">
+                    <i class="fa-solid fa-wallet text-emerald-400 text-xs"></i>
+                    <span class="text-[11px] text-slate-400 hidden md:inline">現有現金</span>
+                    <span id="kpi-cash" class="font-mono text-xs sm:text-sm font-black text-emerald-300">$300,000</span>
+                </div>
+
+                <div class="bg-[#211a16] px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-700 flex items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400 hidden md:inline">累計淨利</span>
+                    <span id="kpi-cum-profit" class="font-mono text-xs sm:text-sm font-black text-white">$0</span>
+                </div>
+
+                <div class="bg-[#211a16] px-2.5 sm:px-3 py-1.5 rounded-xl border border-orange-500/35 flex items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400">單位成本</span>
+                    <span id="kpi-vc" class="font-mono text-xs sm:text-sm font-black text-orange-300">$22/杯</span>
+                </div>
+
+                <div class="bg-slate-900 px-2.5 sm:px-3 py-1.5 rounded-xl border border-cyan-500/40 flex items-center gap-1.5">
+                    <span class="text-[11px] text-cyan-300">損益兩平點</span>
+                    <span id="kpi-bep" class="font-mono text-xs sm:text-sm font-black text-cyan-200">-- 杯</span>
+                </div>
+
+                <button type="button" onclick="openModal('modal-welcome')" class="px-2.5 py-1.5 rounded-xl bg-[#261f1b] hover:bg-[#332a24] text-amber-300 border border-amber-500/30 text-xs font-bold transition-all" title="查看遊戲規則">
+                    <i class="fa-solid fa-circle-info"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主工作區：左欄決策控制台 (5欄) + 右欄 AI 損益兩平雷達 (7欄) -->
+    <main class="flex-1 max-w-[1560px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- 左欄 5 欄：本月事件情報 + 四大經營決策控制台 -->
+        <section class="lg:col-span-5 flex flex-col gap-4">
+
+            <!-- 本月商戰情報卡 -->
+            <div class="boba-card rounded-3xl p-4 border-l-4 border-l-amber-400">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span id="event-badge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                        MONTH 01
+                    </span>
+                    <span id="event-vc-tag" class="font-mono text-xs font-bold text-orange-300">
+                        原物料變動成本：$22 / 杯
+                    </span>
+                </div>
+                <h2 id="event-title" class="text-base sm:text-lg font-black text-white mb-1">--</h2>
+                <p id="event-desc" class="text-xs sm:text-sm text-amber-100/80 leading-relaxed">--</p>
+
+                <!-- 第 4 個月專屬：店長現場觀察情報（對比 AI 過度樂觀） -->
+                <div id="manager-note-box" class="hidden mt-3 bg-emerald-500/10 border border-emerald-400/40 rounded-2xl p-3 text-xs text-emerald-200 leading-relaxed">
+                    <div class="font-black text-emerald-300 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-clipboard-user"></i>
+                        <span>店長現場觀察情報（真實市況提醒）：</span>
+                    </div>
+                    <p id="manager-note-text">--</p>
+                </div>
+            </div>
+
+            <!-- 四大經營決策控制台 -->
+            <div class="boba-card rounded-3xl p-4 sm:p-5 space-y-4 flex-1 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-amber-500/15 pb-2">
+                        <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-amber-400"></i>
+                            <span>本月經營決策控制台</span>
+                        </h3>
+                        <span class="text-[11px] text-slate-400">拖動即刻連動右側 AI 試算</span>
+                    </div>
+
+                    <!-- 決策 1：單杯定價 -->
+                    <div class="bg-[#140f0d]/80 border border-amber-500/20 rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="slider-price" class="text-xs sm:text-sm font-bold text-amber-100">
+                                1. 單杯定價（具價格彈性）
+                            </label>
+                            <span id="val-price" class="font-mono text-base font-black text-amber-300">NT$ 60</span>
+                        </div>
+                        <input id="slider-price" type="range" min="45" max="85" step="5" value="60" class="w-full" oninput="onDecisionChange()">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1.5">
+                            <span>$45 (薄利多銷)</span>
+                            <span>$60 (標準價)</span>
+                            <span>$85 (高單價)</span>
+                        </div>
+                    </div>
+
+                    <!-- 決策 2：本月備貨杯數 -->
+                    <div class="bg-[#140f0d]/80 border border-amber-500/20 rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="slider-stock" class="text-xs sm:text-sm font-bold text-amber-100">
+                                2. 月初原物料備貨量（未售月底報廢）
+                            </label>
+                            <span id="val-stock" class="font-mono text-base font-black text-cyan-300">4,200 杯</span>
+                        </div>
+                        <input id="slider-stock" type="range" min="1500" max="9000" step="100" value="4200" class="w-full" oninput="onDecisionChange()">
+                        <div class="flex justify-between items-center text-[11px] text-slate-400 mt-1.5">
+                            <span>1,500 杯</span>
+                            <span id="val-stock-cost" class="font-mono text-orange-300 font-bold">月初進貨現金：$92,400</span>
+                            <span>9,000 杯</span>
+                        </div>
+                    </div>
+
+                    <!-- 決策 3：排班工讀生人數（階梯式固定成本） -->
+                    <div class="bg-[#140f0d]/80 border border-amber-500/20 rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs sm:text-sm font-bold text-amber-100">3. 雇用工讀生人數（$25,000 / 人）</span>
+                            <span id="val-capacity" class="font-mono text-xs font-bold text-emerald-300">產能上限：5,400 杯</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1.5">
+                            <button type="button" onclick="setStaff(1)" id="staff-btn-1" class="py-2 rounded-xl font-mono text-xs font-black border transition-all cursor-pointer">1人</button>
+                            <button type="button" onclick="setStaff(2)" id="staff-btn-2" class="py-2 rounded-xl font-mono text-xs font-black border transition-all cursor-pointer">2人</button>
+                            <button type="button" onclick="setStaff(3)" id="staff-btn-3" class="py-2 rounded-xl font-mono text-xs font-black border transition-all cursor-pointer">3人</button>
+                            <button type="button" onclick="setStaff(4)" id="staff-btn-4" class="py-2 rounded-xl font-mono text-xs font-black border transition-all cursor-pointer">4人</button>
+                            <button type="button" onclick="setStaff(5)" id="staff-btn-5" class="py-2 rounded-xl font-mono text-xs font-black border transition-all cursor-pointer">5人</button>
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-1.5 flex justify-between">
+                            <span>基礎房租水電折舊：$80,000</span>
+                            <span id="val-staff-cost" class="font-mono text-amber-300">人力薪資：$75,000</span>
+                        </div>
+                    </div>
+
+                    <!-- 決策 4：行銷促銷方案 -->
+                    <div class="bg-[#140f0d]/80 border border-amber-500/20 rounded-2xl p-3.5">
+                        <div class="text-xs sm:text-sm font-bold text-amber-100 mb-2">4. 行銷促銷方案（3 選 1）</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <button type="button" id="promo-none" onclick="setPromo('none')" class="text-left p-2.5 rounded-xl border transition-all cursor-pointer">
+                                <div class="text-xs font-black text-white">不額外促銷</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">行銷費 $0｜需求 1.0x</div>
+                                <div class="text-[10px] text-emerald-300 font-mono">實收：原價</div>
+                            </button>
+                            <button type="button" id="promo-ig" onclick="setPromo('ig')" class="text-left p-2.5 rounded-xl border transition-all cursor-pointer">
+                                <div class="text-xs font-black text-white">IG 打卡折 $5</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">行銷費 $18K｜需求 1.25x</div>
+                                <div class="text-[10px] text-amber-300 font-mono">實收：定價 -$3</div>
+                            </button>
+                            <button type="button" id="promo-bogo" onclick="setPromo('bogo')" class="text-left p-2.5 rounded-xl border transition-all cursor-pointer">
+                                <div class="text-xs font-black text-white">週末買一送一</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">行銷費 $25K｜需求 1.65x</div>
+                                <div class="text-[10px] text-rose-300 font-mono">實收：定價 75%</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 確認營業按鈕 -->
+                <button type="button" onclick="runMonthSimulation()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-400 hover:brightness-110 active:scale-[0.99] text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-amber-500/25 transition-all cursor-pointer flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-store"></i>
+                    <span>🚀 確認決策，開始本月營業！</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 右欄 7 欄：AI 損益兩平雷達 + 即時 What-If 試算 + AI 營運顧問 -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+
+            <!-- AI 風險預警燈號區 -->
+            <div id="ai-alerts-container" class="space-y-2">
+                <!-- JS 動態生成預警條 -->
+            </div>
+
+            <!-- 即時 Chart.js CVP 損益兩平圖 -->
+            <div class="ai-card rounded-3xl p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-cyan-400"></i>
+                            <span>AI 即時損益兩平模擬圖（CVP What-If Analysis）</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400">綠線（總收入）與紅線（總成本）交點即為「損益兩平杯數 BEP」</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] font-mono">
+                        <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                            實收單價：<strong id="sim-eff-price">$60</strong>
+                        </span>
+                        <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                            單位邊際貢獻：<strong id="sim-cm">$38</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-60 sm:h-64 bg-slate-950/70 rounded-2xl p-2 border border-slate-800">
+                    <canvas id="cvpCanvas"></canvas>
+                </div>
+
+                <!-- AI 預測試算 4 格儀表 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3.5">
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+                        <div class="text-[11px] text-slate-400">AI 預測銷量 / 需求</div>
+                        <div id="sim-sales" class="font-mono text-sm sm:text-base font-black text-cyan-300 mt-0.5">--</div>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+                        <div class="text-[11px] text-slate-400">預估本月營收</div>
+                        <div id="sim-rev" class="font-mono text-sm sm:text-base font-black text-white mt-0.5">--</div>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+                        <div class="text-[11px] text-slate-400">預估本月淨利</div>
+                        <div id="sim-profit" class="font-mono text-sm sm:text-base font-black text-emerald-400 mt-0.5">--</div>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+                        <div class="text-[11px] text-slate-400">預估月底現金</div>
+                        <div id="sim-end-cash" class="font-mono text-sm sm:text-base font-black text-amber-300 mt-0.5">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI 營運顧問深度診斷區 -->
+            <div class="ai-card rounded-3xl p-4 sm:p-5 flex-1 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 text-lg">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-black text-white">AI 營運顧問（管理會計公式診斷）</h3>
+                            <p class="text-[11px] text-cyan-300/80">即時拆解邊際貢獻、損益兩平點與策略建議</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="callAIAdvisor()" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs shadow-lg shadow-cyan-500/20 transition-all cursor-pointer flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>🤖 呼叫 AI 營運顧問（免費）</span>
+                    </button>
+                </div>
+
+                <div id="ai-advisor-output" class="flex-1 bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                    <p class="text-slate-400">點擊上方「呼叫 AI 營運顧問」，AI 將依據您目前的定價、備貨、人力與促銷設定，立即算出完整 CVP 管理會計公式與經營建議！</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal 1: 歡迎導覽彈窗 -->
+    <div id="modal-welcome" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="boba-card border-amber-400/50 rounded-3xl max-w-xl w-full p-6 shadow-2xl relative overflow-hidden max-h-[92vh] overflow-y-auto">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-amber-400 via-orange-500 to-cyan-400"></div>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl shrink-0">
+                    🧋
+                </div>
+                <div>
+                    <span class="text-xs font-black text-amber-400 tracking-wider">銘傳大學會計學系｜AI 成果展特別企劃</span>
+                    <h2 class="text-xl font-black text-white">AI 奶茶店大亨：損益兩平生存戰</h2>
+                </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-amber-100/85 leading-relaxed mb-4">
+                你剛拿著 <strong class="text-emerald-300 font-mono">NT$ 300,000</strong> 創業基金開了一家精品手搖飲店！接下來 4 個月，你將面對「原物料通膨」、「梅雨季寒冬」與「網紅打卡爆紅」等商戰考驗。
+            </p>
+
+            <div class="space-y-2.5 mb-5 text-xs sm:text-sm">
+                <div class="flex items-start gap-2.5 bg-[#140f0d]/85 p-3 rounded-xl border border-amber-500/20">
+                    <i class="fa-solid fa-chart-line text-cyan-400 mt-0.5 text-base"></i>
+                    <div><strong class="text-white">即時 AI What-If 模擬：</strong>拖動定價、備貨、工讀生人數與促銷方案，右側 <strong>CVP 損益兩平圖</strong>會立即重繪，教你精準掌握固定成本與邊際貢獻。</div>
+                </div>
+                <div class="flex items-start gap-2.5 bg-[#140f0d]/85 p-3 rounded-xl border border-amber-500/20">
+                    <i class="fa-solid fa-triangle-exclamation text-rose-400 mt-0.5 text-base"></i>
+                    <div><strong class="text-white">守住現金流底線：</strong>原物料須月初付現進貨、未售出月底報廢！若任一月底<strong>期末現金低於 $0</strong>，將立即觸發資金斷裂破產！</div>
+                </div>
+                <div class="flex items-start gap-2.5 bg-[#140f0d]/85 p-3 rounded-xl border border-amber-500/20">
+                    <i class="fa-solid fa-robot text-amber-400 mt-0.5 text-base"></i>
+                    <div><strong class="text-white">小心 AI 過度樂觀盲點：</strong>AI 很會算公式，但遇到突發爆紅熱潮時可能過度樂觀，請務必結合「店長現場情報」做出最穩健的會計決策！</div>
+                </div>
+            </div>
+
+            <button type="button" onclick="startGame()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-400 hover:brightness-110 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-amber-500/25 transition-all cursor-pointer">
+                🧋 開啟奶茶店，進入第 1 個月！
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 2: 月底結算與會計師復盤點評 -->
+    <div id="modal-settlement" class="fixed inset-0 z-50 bg-black/88 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="boba-card border-amber-400/50 rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="text-center mb-4">
+                <span id="set-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-black tracking-wider mb-1.5">--</span>
+                <h3 id="set-title" class="text-xl sm:text-2xl font-black text-white">--</h3>
+            </div>
+
+            <!-- AI 預測 vs 市場實際對比 -->
+            <div class="grid grid-cols-2 gap-3 mb-4 text-xs sm:text-sm">
+                <div class="bg-slate-900/90 border border-cyan-500/30 rounded-2xl p-3 text-center">
+                    <div class="text-[11px] text-cyan-300 font-bold">🤖 AI 預測銷量</div>
+                    <div id="set-ai-sales" class="font-mono text-lg font-black text-white mt-0.5">-- 杯</div>
+                </div>
+                <div class="bg-[#140f0d]/90 border border-amber-500/35 rounded-2xl p-3 text-center">
+                    <div class="text-[11px] text-amber-300 font-bold">🏪 市場實際銷量（需求/產能/備貨）</div>
+                    <div id="set-act-sales" class="font-mono text-lg font-black text-amber-300 mt-0.5">-- 杯</div>
+                    <div id="set-sales-note" class="text-[10px] text-slate-400 mt-0.5">--</div>
+                </div>
+            </div>
+
+            <!-- 本月精簡損益表與現金流 -->
+            <div class="bg-[#140f0d]/90 border border-amber-500/20 rounded-2xl p-4 mb-4 space-y-2 text-xs sm:text-sm font-mono">
+                <div class="flex justify-between text-slate-200">
+                    <span class="font-sans">營業收入（實售 × 實收單價）</span>
+                    <span id="set-rev" class="font-bold text-white">--</span>
+                </div>
+                <div class="flex justify-between text-orange-300">
+                    <span class="font-sans">減：月初備貨進貨成本（含報廢）</span>
+                    <span id="set-vc">--</span>
+                </div>
+                <div class="flex justify-between text-rose-300">
+                    <span class="font-sans">減：本月固定成本（房租＋人力＋行銷）</span>
+                    <span id="set-fc">--</span>
+                </div>
+                <div class="border-t border-slate-700 pt-2 flex justify-between text-base font-black">
+                    <span class="font-sans text-white">本期淨利（損）</span>
+                    <span id="set-profit">--</span>
+                </div>
+                <div class="flex justify-between text-sm font-bold pt-1">
+                    <span class="font-sans text-amber-200">月底期末現金餘額</span>
+                    <span id="set-end-cash" class="text-emerald-300">--</span>
+                </div>
+            </div>
+
+            <!-- 銘傳會計師復盤點評 -->
+            <div class="bg-cyan-500/10 border border-cyan-400/35 rounded-2xl p-3.5 mb-5 text-xs sm:text-sm">
+                <div class="font-black text-cyan-300 mb-1">💡 銘傳會計師復盤點評</div>
+                <p id="set-review" class="text-slate-200 leading-relaxed">--</p>
+            </div>
+
+            <button type="button" id="btn-next-month" onclick="proceedAfterSettlement()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-all cursor-pointer">
+                進入下一個月 →
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 3: 最終結業證書與 4 個月財務趨勢圖 -->
+    <div id="modal-final" class="fixed inset-0 z-50 bg-black/92 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="cert-border rounded-3xl max-w-2xl w-full p-5 sm:p-7 max-h-[94vh] overflow-y-auto">
+            <div class="text-center mb-4">
+                <div class="text-[11px] font-black tracking-[0.2em] text-amber-400 uppercase">MING CHUAN UNIVERSITY · DEPT. OF ACCOUNTING</div>
+                <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">銘傳大學會計學系｜AI 經營大師認證證書</h2>
+                <div id="final-rank" class="inline-block mt-2 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 font-black text-lg sm:text-xl">
+                    --
+                </div>
+            </div>
+
+            <!-- 核心績效卡片 -->
+            <div class="grid grid-cols-3 gap-2.5 mb-4 text-center">
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+                    <div class="text-[11px] text-slate-400">最終累積現金</div>
+                    <div id="final-cash" class="font-mono text-base sm:text-lg font-black text-emerald-300 mt-0.5">--</div>
+                </div>
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+                    <div class="text-[11px] text-slate-400">4 個月累計淨利</div>
+                    <div id="final-profit" class="font-mono text-base sm:text-lg font-black text-amber-300 mt-0.5">--</div>
+                </div>
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+                    <div class="text-[11px] text-slate-400">平均淨利率</div>
+                    <div id="final-margin" class="font-mono text-base sm:text-lg font-black text-cyan-300 mt-0.5">--</div>
+                </div>
+            </div>
+
+            <!-- 4 個月現金流與淨利趨勢圖 -->
+            <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5 mb-4">
+                <div class="text-xs font-bold text-cyan-300 mb-2">📊 經營期間：期末現金與單月淨利趨勢圖</div>
+                <div class="relative w-full h-48">
+                    <canvas id="trendCanvas"></canvas>
+                </div>
+            </div>
+
+            <p id="final-summary-text" class="text-xs text-slate-300 text-center mb-5 leading-relaxed">
+                透過管理會計的「CVP 損益兩平分析」與「AI 情境模擬」，你已經掌握了企業定價、人力排班與現金流生存的核心秘密！歡迎加入銘傳大學會計學系！
+            </p>
+
+            <div class="flex justify-center">
+                <button type="button" onclick="restartGame()" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-cyan-500 hover:brightness-110 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-all cursor-pointer">
+                    🔄 再挑戰一次
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. 四個月商戰劇本與促銷參數設定
+        // ============================================================
+        const BASE_FIXED_COST = 80000;
+        const STAFF_COST = 25000;
+        const STAFF_CAPACITY = 1800;
+
+        const PROMOS = {
+            none: { id: 'none', name: '不額外促銷', cost: 0, demandMult: 1.0 },
+            ig:   { id: 'ig',   name: 'IG 網美打卡折 $5', cost: 18000, demandMult: 1.25 },
+            bogo: { id: 'bogo', name: '週末買一送一', cost: 25000, demandMult: 1.65 }
+        };
+
+        const MONTHS = [
+            {
+                month: 1,
+                badge: 'MONTH 01｜新手暖身',
+                title: '開幕蜜月期：建立黃金獲利模型',
+                desc: '新店開幕人潮穩定，原物料成本 NT$ 22/杯，在標準定價 $60 下市場基礎需求約 4,200 杯。請善用右側 AI 損益兩平圖，找出最穩健的定價、備貨與工讀生排班組合！',
+                unitVC: 22,
+                baseDemand: 4200,
+                aiBaseDemand: 4200,
+                managerNote: null,
+                review: '【管理會計核心：CVP 損益兩平分析】每賣出一杯奶茶，實收單價減去變動成本就是「單位邊際貢獻」。唯有累計邊際貢獻超過「固定成本（房租＋人力＋行銷）」，店面才會真正開始賺錢！'
+            },
+            {
+                month: 2,
+                badge: 'MONTH 02｜成本考驗',
+                title: '通膨風暴：鮮奶與茶葉大漲 45%',
+                desc: '全球原物料通膨襲來！每杯原物料變動成本一口氣暴漲至 NT$ 32/杯，市場基礎需求略降至 4,000 杯。若死守低價或亂開買一送一，小心陷入「賣越多賠越多」的負毛利陷阱！',
+                unitVC: 32,
+                baseDemand: 4000,
+                aiBaseDemand: 4000,
+                managerNote: null,
+                review: '【管理會計核心：邊際貢獻與定價策略】當變動成本暴漲時，盲目推「買一送一」會讓實收單價大幅縮水，甚至低於變動成本。適度調漲售價以守住「單位邊際貢獻」，才是度過通膨的關鍵！'
+            },
+            {
+                month: 3,
+                badge: 'MONTH 03｜需求考驗',
+                title: '梅雨季寒冬：連日大雨來客數腰斬',
+                desc: '連續三週豪雨特報，逛街人潮驟減！雖然原物料成本回穩至 NT$ 24/杯，但市場基礎需求腰斬至 2,400 杯。請果斷調整工讀生人力與備貨量，守住現金流度過寒冬！',
+                unitVC: 24,
+                baseDemand: 2400,
+                aiBaseDemand: 2400,
+                managerNote: null,
+                review: '【管理會計核心：階梯式固定成本與安全邊際】景氣低迷時，工讀生人力屬於「階梯式固定成本」，果斷縮減排班人數與降低進貨量，才能大幅壓低損益兩平點（BEP），避免現金流嚴重失血。'
+            },
+            {
+                month: 4,
+                badge: 'MONTH 04｜終極商戰',
+                title: '網紅打卡爆紅：甜蜜的陷阱',
+                desc: '知名美食 KOL 拍片狂推你的黑糖珍奶，社群聲量炸裂！原物料成本 NT$ 25/杯。AI 輿情模型預測需求將史無前例大爆發，但請務必參考下方「店長現場觀察情報」再做決定！',
+                unitVC: 25,
+                baseDemand: 6200,
+                aiBaseDemand: 7750, // AI 過度樂觀高估 25%
+                managerNote: '店長實地觀察：網紅熱潮其實高度集中在「週末兩天」，平日人潮僅微幅增加！AI 模型似乎過度樂觀了。若聽信 AI 把備貨拉到 8,000 杯以上又砸錢買一送一，月底報廢的茶葉珍珠恐怕會吃光所有獲利！',
+                review: '【AI × 會計人機協作真諦】第 4 個月 AI 因社群熱度暴衝而高估了 25% 需求！這正是銘傳大學會計學系強調的核心精神：AI 是強大的試算工具，但唯有具備風險意識與現金流思維的「人類會計師」，才能看穿盲點、做出最佳決策！'
+            }
+        ];
+
+        // ============================================================
+        // 2. 遊戲狀態管理
+        // ============================================================
+        const INITIAL_CASH = 300000;
+
+        const state = {
+            monthIdx: 0,
+            cash: INITIAL_CASH,
+            cumProfit: 0,
+            price: 60,
+            stock: 4200,
+            staff: 3,
+            promo: 'none',
+            bankrupt: false,
+            history: [], // { month, aiSales, actSales, rev, stockCost, fixedCost, profit, endCash }
+            cvpChart: null,
+            trendChart: null
+        };
+
+        // ============================================================
+        // 3. 初始化與開始遊戲
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            loadMonth(0);
+        });
+
+        function startGame() {
+            closeModal('modal-welcome');
+        }
+
+        function loadMonth(idx) {
+            state.monthIdx = idx;
+            const m = MONTHS[idx];
+
+            // 預設合理起始值（仍由玩家自由調整）
+            state.price = idx === 1 ? 65 : 60;
+            state.staff = idx === 2 ? 2 : (idx === 3 ? 4 : 3);
+            state.stock = idx === 2 ? 2400 : (idx === 3 ? 6000 : 4000);
+            state.promo = 'none';
+
+            document.getElementById('slider-price').value = state.price;
+            document.getElementById('slider-stock').value = state.stock;
+
+            // 更新事件卡
+            document.getElementById('event-badge').textContent = m.badge;
+            document.getElementById('event-vc-tag').textContent = '原物料變動成本：$' + m.unitVC + ' / 杯';
+            document.getElementById('event-title').textContent = m.title;
+            document.getElementById('event-desc').textContent = m.desc;
+
+            const noteBox = document.getElementById('manager-note-box');
+            if (m.managerNote) {
+                noteBox.classList.remove('hidden');
+                document.getElementById('manager-note-text').textContent = m.managerNote;
+            } else {
+                noteBox.classList.add('hidden');
+            }
+
+            // 重置 AI 顧問區
+            document.getElementById('ai-advisor-output').innerHTML =
+                '<p class="text-slate-400">點擊上方「呼叫 AI 營運顧問」，AI 將依據您目前的定價、備貨、人力與促銷設定，立即算出完整 CVP 管理會計公式與經營建議！</p>';
+
+            updateControlStyles();
+            recalculateWhatIf();
+        }
+
+        // ============================================================
+        // 4. 決策控制項操作
+        // ============================================================
+        function onDecisionChange() {
+            state.price = parseInt(document.getElementById('slider-price').value, 10);
+            state.stock = parseInt(document.getElementById('slider-stock').value, 10);
+            recalculateWhatIf();
+        }
+
+        function setStaff(num) {
+            state.staff = num;
+            updateControlStyles();
+            recalculateWhatIf();
+        }
+
+        function setPromo(promoId) {
+            state.promo = promoId;
+            updateControlStyles();
+            recalculateWhatIf();
+        }
+
+        function updateControlStyles() {
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.getElementById('staff-btn-' + i);
+                if (i === state.staff) {
+                    btn.className = 'py-2 rounded-xl font-mono text-xs font-black border transition-all cursor-pointer bg-amber-500 text-slate-950 border-amber-300 shadow';
+                } else {
+                    btn.className = 'py-2 rounded-xl font-mono text-xs font-black border transition-all cursor-pointer bg-[#1f1916] text-slate-300 border-slate-700 hover:border-amber-400/50';
+                }
+            }
+
+            ['none', 'ig', 'bogo'].forEach(function(id) {
+                const btn = document.getElementById('promo-' + id);
+                if (id === state.promo) {
+                    btn.className = 'text-left p-2.5 rounded-xl border-2 transition-all cursor-pointer bg-amber-500/15 border-amber-400 shadow';
+                } else {
+                    btn.className = 'text-left p-2.5 rounded-xl border transition-all cursor-pointer bg-[#1a1411] border-slate-700 hover:border-amber-500/40';
+                }
+            });
+        }
+
+        // ============================================================
+        // 5. 核心管理會計 CVP 計算引擎（即時連動）
+        // ============================================================
+        function computeMetrics() {
+            const m = MONTHS[state.monthIdx];
+            const promo = PROMOS[state.promo];
+            const capacity = state.staff * STAFF_CAPACITY;
+            const fixedCost = BASE_FIXED_COST + (state.staff * STAFF_COST) + promo.cost;
+            const stockCost = state.stock * m.unitVC;
+
+            let effPrice = state.price;
+            if (state.promo === 'ig') effPrice = state.price - 3;
+            else if (state.promo === 'bogo') effPrice = Math.round(state.price * 0.75);
+
+            const unitCM = effPrice - m.unitVC;
+            const bepCups = unitCM > 0 ? Math.ceil(fixedCost / unitCM) : Infinity;
+
+            // 價格彈性：基準價 $60，定價越低需求越高
+            const elasticity = Math.pow(60 / state.price, 1.35);
+            const aiDemand = Math.round(m.aiBaseDemand * elasticity * promo.demandMult);
+            const actualDemand = Math.round(m.baseDemand * elasticity * promo.demandMult);
+
+            const aiSales = Math.min(aiDemand, state.stock, capacity);
+            const actualSales = Math.min(actualDemand, state.stock, capacity);
+
+            const aiRev = aiSales * effPrice;
+            const aiProfit = aiRev - stockCost - fixedCost;
+            const aiEndCash = state.cash + aiProfit;
+
+            const actRev = actualSales * effPrice;
+            const actProfit = actRev - stockCost - fixedCost;
+            const actEndCash = state.cash + actProfit;
+
+            return {
+                m, promo, capacity, fixedCost, stockCost, effPrice, unitCM, bepCups,
+                aiDemand, actualDemand, aiSales, actualSales,
+                aiRev, aiProfit, aiEndCash,
+                actRev, actProfit, actEndCash
+            };
+        }
+
+        function recalculateWhatIf() {
+            const d = computeMetrics();
+
+            // 頂部 KPI 更新
+            document.getElementById('kpi-month').textContent = (state.monthIdx + 1) + ' / 4';
+            document.getElementById('kpi-cash').textContent = '$' + state.cash.toLocaleString();
+            const cumEl = document.getElementById('kpi-cum-profit');
+            cumEl.textContent = (state.cumProfit >= 0 ? '+$' : '-$') + Math.abs(state.cumProfit).toLocaleString();
+            cumEl.className = 'font-mono text-xs sm:text-sm font-black ' + (state.cumProfit >= 0 ? 'text-emerald-300' : 'text-rose-400');
+            document.getElementById('kpi-vc').textContent = '$' + d.m.unitVC + '/杯';
+            document.getElementById('kpi-bep').textContent = d.bepCups === Infinity ? '無法打平' : (d.bepCups.toLocaleString() + ' 杯');
+
+            // 控制台數值標籤更新
+            document.getElementById('val-price').textContent = 'NT$ ' + state.price;
+            document.getElementById('val-stock').textContent = state.stock.toLocaleString() + ' 杯';
+            document.getElementById('val-stock-cost').textContent = '月初進貨現金：$' + d.stockCost.toLocaleString();
+            document.getElementById('val-capacity').textContent = '產能上限：' + d.capacity.toLocaleString() + ' 杯';
+            document.getElementById('val-staff-cost').textContent = '人力薪資：$' + (state.staff * STAFF_COST).toLocaleString();
+
+            // 右側 What-If 儀表更新
+            document.getElementById('sim-eff-price').textContent = '$' + d.effPrice;
+            const cmEl = document.getElementById('sim-cm');
+            cmEl.textContent = (d.unitCM >= 0 ? '$' : '-$') + Math.abs(d.unitCM);
+            cmEl.className = d.unitCM > 0 ? 'text-emerald-300' : 'text-rose-400';
+
+            document.getElementById('sim-sales').textContent = d.aiSales.toLocaleString() + ' / ' + d.aiDemand.toLocaleString() + ' 杯';
+            document.getElementById('sim-rev').textContent = '$' + d.aiRev.toLocaleString();
+
+            const profEl = document.getElementById('sim-profit');
+            profEl.textContent = (d.aiProfit >= 0 ? '+$' : '-$') + Math.abs(d.aiProfit).toLocaleString();
+            profEl.className = 'font-mono text-sm sm:text-base font-black mt-0.5 ' + (d.aiProfit >= 0 ? 'text-emerald-400' : 'text-rose-400');
+
+            const cashEl = document.getElementById('sim-end-cash');
+            cashEl.textContent = (d.aiEndCash >= 0 ? '$' : '-$') + Math.abs(d.aiEndCash).toLocaleString();
+            cashEl.className = 'font-mono text-sm sm:text-base font-black mt-0.5 ' + (d.aiEndCash >= 0 ? 'text-amber-300' : 'text-rose-400');
+
+            // 更新 AI 風險預警燈號
+            renderAIAlerts(d);
+
+            // 更新 CVP 圖表
+            renderCVPChart(d);
+        }
+
+        function renderAIAlerts(d) {
+            const box = document.getElementById('ai-alerts-container');
+            const alerts = [];
+
+            if (d.unitCM <= 0) {
+                alerts.push({ level: 'danger', text: '⚠️ 負毛利警報：促銷後實收單價 ($' + d.effPrice + ') 低於或等於單位變動成本 ($' + d.m.unitVC + ')，賣越多賠越多！' });
+            }
+            if (d.aiEndCash < 0) {
+                alerts.push({ level: 'danger', text: '🚨 現金流斷裂預警：預估月底現金將跌破 $0，請立即降低備貨、縮減固定成本或調整定價！' });
+            } else if (state.cash - d.stockCost - d.fixedCost < 0 && d.aiProfit < 0) {
+                alerts.push({ level: 'warn', text: '⚠️ 現金流吃緊：本月預估虧損，現金水位正在下降，請謹慎控管風險。' });
+            }
+            if (d.aiDemand > d.capacity) {
+                alerts.push({ level: 'warn', text: '⚠️ 產能瓶頸：AI 預測需求 (' + d.aiDemand.toLocaleString() + '杯) 超過目前工讀生產能上限 (' + d.capacity.toLocaleString() + '杯)！' });
+            }
+            if (state.stock > d.capacity || state.stock > d.aiDemand * 1.15) {
+                alerts.push({ level: 'warn', text: '📦 庫存報廢預警：備貨量 (' + state.stock.toLocaleString() + '杯) 明顯高於可銷售上限，未售出原物料月底將報廢損失！' });
+            }
+
+            if (alerts.length === 0) {
+                box.innerHTML = '<div class="px-3.5 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold flex items-center gap-2">' +
+                    '<i class="fa-solid fa-circle-check"></i><span>✅ AI 財務健康檢查通過：目前定價、產能與現金流配置皆在安全區間！</span>' +
+                '</div>';
+            } else {
+                box.innerHTML = alerts.map(function(a) {
+                    const cls = a.level === 'danger'
+                        ? 'bg-rose-500/20 border-rose-400/50 text-rose-200'
+                        : 'bg-amber-500/15 border-amber-400/40 text-amber-200';
+                    return '<div class="px-3.5 py-2 rounded-2xl border text-xs font-bold ' + cls + '">' + a.text + '</div>';
+                }).join('');
+            }
+        }
+
+        // ============================================================
+        // 6. Chart.js CVP 損益兩平圖 (try...catch + destroy 保護)
+        // ============================================================
+        function renderCVPChart(d) {
+            try {
+                if (typeof Chart === 'undefined') return;
+                if (state.cvpChart) { state.cvpChart.destroy(); state.cvpChart = null; }
+
+                const canvas = document.getElementById('cvpCanvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+
+                const maxQ = Math.max(6000, state.stock, d.capacity, d.aiDemand);
+                const step = Math.ceil(maxQ / 6 / 500) * 500;
+                const labels = [];
+                const revData = [];
+                const costData = [];
+                const fixedData = [];
+
+                for (let q = 0; q <= step * 6; q += step) {
+                    labels.push(q.toLocaleString() + '杯');
+                    revData.push(q * d.effPrice);
+                    costData.push(d.fixedCost + q * d.m.unitVC);
+                    fixedData.push(d.fixedCost);
+                }
+
+                state.cvpChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: '總收入線 (TWD)',
+                                data: revData,
+                                borderColor: '#34d399',
+                                backgroundColor: 'rgba(52, 211, 153, 0.12)',
+                                borderWidth: 2.5,
+                                tension: 0,
+                                pointRadius: 3
+                            },
+                            {
+                                label: '總成本線 (固定+變動)',
+                                data: costData,
+                                borderColor: '#fb7185',
+                                backgroundColor: 'rgba(251, 113, 133, 0.08)',
+                                borderWidth: 2.5,
+                                tension: 0,
+                                pointRadius: 3
+                            },
+                            {
+                                label: '固定成本線',
+                                data: fixedData,
+                                borderColor: '#fbbf24',
+                                borderDash: [5, 5],
+                                borderWidth: 1.5,
+                                pointRadius: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 0 },
+                        plugins: {
+                            legend: { labels: { color: '#e2e8f0', font: { size: 11 }, boxWidth: 14 } }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.3)' } },
+                            y: {
+                                ticks: {
+                                    color: '#94a3b8',
+                                    font: { size: 10 },
+                                    callback: function(v) { return '$' + (v / 1000) + 'K'; }
+                                },
+                                grid: { color: 'rgba(51,65,85,0.35)' }
+                            }
+                        }
+                    }
+                });
+            } catch (err) {
+                console.warn('CVP Chart render skipped:', err);
+            }
+        }
+
+        // ============================================================
+        // 7. AI 營運顧問深度診斷（第 4 個月刻意展現 AI 過度樂觀）
+        // ============================================================
+        function callAIAdvisor() {
+            const d = computeMetrics();
+            const out = document.getElementById('ai-advisor-output');
+
+            let advice = '';
+            if (state.monthIdx === 3) {
+                advice = '<div class="bg-purple-500/15 border border-purple-400/40 rounded-xl p-2.5 text-purple-200">' +
+                    '<strong>🤖 AI 社群熱度建議（激進樂觀）：</strong>偵測到 KOL 影片觀看數突破 50 萬！AI 模型強烈建議立即開啟<strong>「週末買一送一」</strong>、將工讀生拉滿至 <strong>5 人</strong>，並將備貨衝上 <strong>8,000 杯以上</strong>以搶佔最大市佔率！' +
+                    '<div class="text-[11px] text-amber-300 mt-1">（提示：請務必對照左側「店長現場觀察情報」評估是否盲從 AI！）</div>' +
+                '</div>';
+            } else if (d.unitCM <= 0) {
+                advice = '<p class="text-rose-300 font-bold">🚨 緊急建議：目前每賣一杯就虧 $' + Math.abs(d.unitCM) + '！請立即取消買一送一或調高定價。</p>';
+            } else if (d.aiProfit < 0) {
+                advice = '<p class="text-amber-300">💡 策略建議：目前預估銷量 (' + d.aiSales.toLocaleString() + '杯) 低於損益兩平點 (' + d.bepCups.toLocaleString() + '杯)。建議減少多餘的工讀生人力以壓低固定成本，並將備貨貼近預測銷量以減少報廢。</p>';
+            } else {
+                advice = '<p class="text-emerald-300">✨ 策略建議：目前配置預估可獲利 <strong>+$' + d.aiProfit.toLocaleString() + '</strong>！可微調備貨量使其精準等於「Math.min(AI預測需求, 人力產能)」，將報廢成本降至最低。</p>';
+            }
+
+            out.innerHTML =
+                '<div class="font-mono text-xs bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 space-y-1">' +
+                    '<div>• 單位邊際貢獻 = 實收單價 ($' + d.effPrice + ') - 變動成本 ($' + d.m.unitVC + ') = <strong class="text-amber-300">$' + d.unitCM + ' / 杯</strong></div>' +
+                    '<div>• 本月固定成本 = 基礎 ($80K) + 人力 ($' + (state.staff * 25) + 'K) + 行銷 ($' + (d.promo.cost / 1000) + 'K) = <strong class="text-cyan-300">$' + d.fixedCost.toLocaleString() + '</strong></div>' +
+                    '<div>• 損益兩平杯數 (BEP) = $' + d.fixedCost.toLocaleString() + ' ÷ $' + Math.max(1, d.unitCM) + ' = <strong class="text-emerald-300">' + (d.bepCups === Infinity ? '無法打平' : d.bepCups.toLocaleString() + ' 杯') + '</strong></div>' +
+                '</div>' +
+                advice;
+        }
+
+        // ============================================================
+        // 8. 執行本月營業與月底結算
+        // ============================================================
+        function runMonthSimulation() {
+            const d = computeMetrics();
+
+            state.cash = d.actEndCash;
+            state.cumProfit += d.actProfit;
+            if (state.cash < 0) state.bankrupt = true;
+
+            state.history.push({
+                month: d.m.month,
+                aiSales: d.aiSales,
+                actSales: d.actualSales,
+                rev: d.actRev,
+                stockCost: d.stockCost,
+                fixedCost: d.fixedCost,
+                profit: d.actProfit,
+                endCash: d.actEndCash
+            });
+
+            // 填入結算彈窗
+            const badge = document.getElementById('set-badge');
+            const title = document.getElementById('set-title');
+            if (state.bankrupt) {
+                badge.textContent = '💥 現金流斷裂！資金週轉不靈';
+                badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-black bg-rose-500/25 text-rose-300 border border-rose-400/50 mb-1.5';
+                title.textContent = '第 ' + d.m.month + ' 個月結算：很遺憾，店面宣告破產！';
+            } else if (d.actProfit >= 0) {
+                badge.textContent = '🎉 本月成功獲利！';
+                badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 mb-1.5';
+                title.textContent = '第 ' + d.m.month + ' 個月結算：穩健達標！';
+            } else {
+                badge.textContent = '⚠️ 本月小幅虧損（尚未破產）';
+                badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-1.5';
+                title.textContent = '第 ' + d.m.month + ' 個月結算：現金水位下降';
+            }
+
+            document.getElementById('set-ai-sales').textContent = d.aiSales.toLocaleString() + ' 杯';
+            document.getElementById('set-act-sales').textContent = d.actualSales.toLocaleString() + ' 杯';
+
+            const waste = Math.max(0, state.stock - d.actualSales);
+            document.getElementById('set-sales-note').textContent =
+                '真實市場需求 ' + d.actualDemand.toLocaleString() + ' 杯｜月底報廢 ' + waste.toLocaleString() + ' 杯';
+
+            document.getElementById('set-rev').textContent = '$' + d.actRev.toLocaleString();
+            document.getElementById('set-vc').textContent = '-$' + d.stockCost.toLocaleString();
+            document.getElementById('set-fc').textContent = '-$' + d.fixedCost.toLocaleString();
+
+            const profEl = document.getElementById('set-profit');
+            profEl.textContent = (d.actProfit >= 0 ? '+$' : '-$') + Math.abs(d.actProfit).toLocaleString();
+            profEl.className = d.actProfit >= 0 ? 'text-emerald-400' : 'text-rose-400';
+
+            const cashEl = document.getElementById('set-end-cash');
+            cashEl.textContent = (d.actEndCash >= 0 ? '$' : '-$') + Math.abs(d.actEndCash).toLocaleString();
+            cashEl.className = d.actEndCash >= 0 ? 'text-emerald-300' : 'text-rose-400';
+
+            document.getElementById('set-review').textContent = d.m.review;
+
+            const nextBtn = document.getElementById('btn-next-month');
+            if (state.bankrupt || state.monthIdx >= MONTHS.length - 1) {
+                nextBtn.textContent = '查看 4 個月總結算與認證證書 →';
+            } else {
+                nextBtn.textContent = '進入第 ' + (state.monthIdx + 2) + ' 個月商戰挑戰 →';
+            }
+
+            openModal('modal-settlement');
+        }
+
+        function proceedAfterSettlement() {
+            closeModal('modal-settlement');
+            if (state.bankrupt || state.monthIdx >= MONTHS.length - 1) {
+                showFinalCertificate();
+            } else {
+                loadMonth(state.monthIdx + 1);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // ============================================================
+        // 9. 最終結業證書與 4 個月趨勢圖
+        // ============================================================
+        function showFinalCertificate() {
+            const totalRev = state.history.reduce(function(acc, h) { return acc + h.rev; }, 0);
+            const avgMargin = totalRev > 0 ? ((state.cumProfit / totalRev) * 100).toFixed(1) : '0.0';
+
+            let rank = 'C 級｜見習店長（現金流斷裂，歡迎加入銘傳會計修煉！）';
+            if (!state.bankrupt) {
+                if (state.cash >= 600000) rank = 'S 級｜傳奇手搖飲 CFO（AI 經營大師）';
+                else if (state.cash >= 450000) rank = 'A 級｜金牌連鎖經營分析師';
+                else rank = 'B 級｜穩健生存店長';
+            }
+
+            document.getElementById('final-rank').textContent = rank;
+            document.getElementById('final-cash').textContent = (state.cash >= 0 ? '$' : '-$') + Math.abs(state.cash).toLocaleString();
+            document.getElementById('final-profit').textContent = (state.cumProfit >= 0 ? '+$' : '-$') + Math.abs(state.cumProfit).toLocaleString();
+            document.getElementById('final-margin').textContent = avgMargin + '%';
+
+            openModal('modal-final');
+            renderTrendChart();
+        }
+
+        function renderTrendChart() {
+            try {
+                if (typeof Chart === 'undefined') return;
+                if (state.trendChart) { state.trendChart.destroy(); state.trendChart = null; }
+
+                const ctx = document.getElementById('trendCanvas').getContext('2d');
+                const labels = ['期初'].concat(state.history.map(function(h) { return '第 ' + h.month + ' 月'; }));
+                const cashData = [INITIAL_CASH].concat(state.history.map(function(h) { return h.endCash; }));
+                const profitData = [0].concat(state.history.map(function(h) { return h.profit; }));
+
+                state.trendChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: '單月淨利 (TWD)',
+                                data: profitData,
+                                backgroundColor: profitData.map(function(v) { return v >= 0 ? 'rgba(52, 211, 153, 0.8)' : 'rgba(251, 113, 133, 0.85)'; }),
+                                borderRadius: 6
+                            },
+                            {
+                                label: '期末現金餘額 (TWD)',
+                                data: cashData,
+                                type: 'line',
+                                borderColor: '#fbbf24',
+                                backgroundColor: '#fbbf24',
+                                borderWidth: 2.5,
+                                tension: 0.25,
+                                pointRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#e2e8f0', font: { size: 11 } } } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                            y: {
+                                ticks: {
+                                    color: '#94a3b8',
+                                    callback: function(v) { return '$' + (v / 1000) + 'K'; }
+                                },
+                                grid: { color: 'rgba(51,65,85,0.4)' }
+                            }
+                        }
+                    }
+                });
+            } catch (err) {
+                console.warn('Trend chart render skipped:', err);
+            }
+        }
+
+        function restartGame() {
+            closeModal('modal-final');
+            state.monthIdx = 0;
+            state.cash = INITIAL_CASH;
+            state.cumProfit = 0;
+            state.bankrupt = false;
+            state.history = [];
+            loadMonth(0);
+        }
+
+        // ============================================================
+        // 10. 通用 Modal 開關
+        // ============================================================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.style.display = 'flex';
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            el.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

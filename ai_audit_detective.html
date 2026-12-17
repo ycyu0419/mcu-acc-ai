@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>銘傳大學會計學系｜AI 審計小小偵探：財報舞弊大搜查</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #0b1120;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.09), transparent 28%),
+                radial-gradient(circle at 90% 15%, rgba(245, 158, 11, 0.08), transparent 25%),
+                radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.06), transparent 30%);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0b1120; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.84);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+        }
+
+        @keyframes pulseRed {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); border-color: rgba(239, 68, 68, 0.95); }
+            50% { box-shadow: 0 0 14px 3px rgba(239, 68, 68, 0.45); border-color: rgba(252, 165, 165, 1); }
+        }
+        .timer-danger {
+            animation: pulseRed 1s infinite;
+        }
+
+        .typing-dot {
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .cert-border {
+            background: linear-gradient(135deg, rgba(15,23,42,0.98) 0%, rgba(30,41,59,0.96) 100%);
+            border: 2px solid #f59e0b;
+            box-shadow: 0 0 40px rgba(245, 158, 11, 0.22), inset 0 0 20px rgba(56, 189, 248, 0.12);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 bg-slate-950/92 backdrop-blur-md border-b border-sky-500/25 shadow-xl">
+        <div class="max-w-[1640px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- 銘傳大學會計學系 品牌識別 -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-sky-500 p-[2px] shadow-lg shadow-amber-500/20 shrink-0">
+                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-amber-400 text-lg">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[11px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 tracking-wider">
+                            銘傳大學會計學系
+                        </span>
+                        <h1 class="text-sm sm:text-base font-black text-white tracking-wide">
+                            AI 審計成果體驗站
+                        </h1>
+                    </div>
+                    <p class="text-[11px] text-sky-300/90">AI 審計小小偵探：財報舞弊大搜查</p>
+                </div>
+            </div>
+
+            <!-- 三大關卡切換 -->
+            <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-700/80 gap-1 overflow-x-auto max-w-full">
+                <button type="button" id="tab-case1" onclick="switchCase('case1')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-folder-open"></i><span>案卷一：幽靈供應商</span><span id="done-case1" class="hidden text-emerald-400"><i class="fa-solid fa-circle-check"></i></span>
+                </button>
+                <button type="button" id="tab-case2" onclick="switchCase('case2')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-folder-open"></i><span>案卷二：季底塞貨</span><span id="done-case2" class="hidden text-emerald-400"><i class="fa-solid fa-circle-check"></i></span>
+                </button>
+                <button type="button" id="tab-case3" onclick="switchCase('case3')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-folder-open"></i><span>案卷三：深夜分錄</span><span id="done-case3" class="hidden text-emerald-400"><i class="fa-solid fa-circle-check"></i></span>
+                </button>
+            </div>
+
+            <!-- 右側狀態列與功能按鈕 -->
+            <div class="flex items-center flex-wrap gap-2">
+                <!-- 倒數計時器 -->
+                <div id="timer-box" class="bg-slate-900 px-3 py-1.5 rounded-xl border border-sky-500/40 flex items-center gap-2 transition-all">
+                    <i id="timer-icon" class="fa-regular fa-clock text-sky-400 text-sm"></i>
+                    <span id="timer-display" class="font-mono text-sm font-black text-sky-300">03:30</span>
+                </div>
+
+                <!-- 查核預算點數 -->
+                <div class="bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-700 flex items-center gap-2" title="調閱新憑證 -10點、AI分析與提問 -10點、公司檔案庫免費">
+                    <span class="text-[11px] text-slate-400 hidden xl:inline">查核預算</span>
+                    <div class="w-16 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+                        <div id="budget-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width: 100%"></div>
+                    </div>
+                    <span id="budget-text" class="font-mono text-xs sm:text-sm font-black text-emerald-300">100</span>
+                </div>
+
+                <!-- 公司檔案庫 (抽屜對照 + 新分頁按鈕) -->
+                <div class="flex items-center rounded-xl overflow-hidden border border-sky-400/40 bg-sky-500/15">
+                    <button type="button" onclick="openArchiveDrawer()" class="px-3 py-1.5 hover:bg-sky-500/25 text-sky-300 text-xs font-bold transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                        <span>公司檔案庫</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">免費</span>
+                    </button>
+                    <button type="button" onclick="openArchiveInNewTab()" class="px-2.5 py-1.5 border-l border-sky-400/30 hover:bg-sky-500/30 text-sky-200 text-xs transition-all" title="在新分頁開啟公司檔案庫">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </button>
+                </div>
+
+                <!-- 結業證書 -->
+                <button type="button" onclick="openCertificateModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 text-xs font-bold transition-all flex items-center gap-1.5" title="檢視三關總成績與結業證書">
+                    <i class="fa-solid fa-award"></i>
+                    <span class="hidden sm:inline">結業證書</span>
+                </button>
+
+                <!-- 提交稽核報告 -->
+                <button type="button" onclick="openReportModal()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg shadow-amber-500/20 transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-gavel"></i><span>提交稽核報告</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要工作區 -->
+    <main class="flex-1 max-w-[1640px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- 左側 8 欄：數位審計儀表板 -->
+        <section class="lg:col-span-8 flex flex-col gap-4">
+
+            <!-- 案件摘要橫幅 -->
+            <div class="glass-card rounded-2xl p-4 border-l-4 border-l-amber-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                        <span id="case-cycle" class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">採購與付款循環</span>
+                        <h2 id="case-title" class="text-base sm:text-lg font-black text-white">案卷一：幽靈供應商之謎</h2>
+                    </div>
+                    <p id="case-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">--</p>
+                </div>
+                <button type="button" onclick="openModal('modal-welcome')" class="shrink-0 self-start sm:self-center px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-sky-400"></i>規則說明
+                </button>
+            </div>
+
+            <!-- 雙圖表分析區 (Chart.js) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="glass-card rounded-2xl p-4">
+                    <h3 id="chart1-title" class="text-xs sm:text-sm font-bold text-white mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-column text-sky-400"></i><span>圖表一</span>
+                    </h3>
+                    <p id="chart1-sub" class="text-[11px] text-slate-400 mb-2.5">--</p>
+                    <div class="relative w-full h-52">
+                        <canvas id="chartCanvas1"></canvas>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-4">
+                    <h3 id="chart2-title" class="text-xs sm:text-sm font-bold text-white mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-line text-amber-400"></i><span>圖表二</span>
+                    </h3>
+                    <p id="chart2-sub" class="text-[11px] text-slate-400 mb-2.5">--</p>
+                    <div class="relative w-full h-52">
+                        <canvas id="chartCanvas2"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 交易／分錄明細表 -->
+            <div class="glass-card rounded-2xl p-4 flex-1 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-table-list text-sky-400"></i><span>待查核交易／分錄明細表</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400">調閱原始憑證並交叉比對「公司檔案庫」，自行標記「📌 可疑」或「✅ 正常（排除誤報）」</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-700">
+                        <button type="button" id="filter-all" onclick="setFilter('all')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500 text-slate-950">全部 (5)</button>
+                        <button type="button" id="filter-high" onclick="setFilter('high')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white">🚨 AI 高風險 (≥70%)</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-700/80 text-[11px] uppercase tracking-wider text-slate-400">
+                                <th class="py-2.5 px-2">編號 / 時間</th>
+                                <th class="py-2.5 px-2">對象 / 科目摘要</th>
+                                <th class="py-2.5 px-2 text-right">金額 (TWD)</th>
+                                <th class="py-2.5 px-2 text-center">AI 風險評分</th>
+                                <th class="py-2.5 px-2 text-center">偵探標記</th>
+                                <th class="py-2.5 px-2 text-right">查核動作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tx-tbody" class="divide-y divide-slate-800/80 text-xs sm:text-sm">
+                            <!-- JS 動態生成 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右側 4 欄：AI 審計助理 (Copilot) -->
+        <aside class="lg:col-span-4 flex flex-col gap-4">
+            <div class="glass-card rounded-2xl flex flex-col h-[580px] lg:h-[760px] overflow-hidden border-sky-500/35">
+                <!-- Copilot Header -->
+                <div class="p-3.5 bg-slate-900/90 border-b border-slate-700/80 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="relative w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 text-lg">
+                            <i class="fa-solid fa-robot"></i>
+                            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-slate-900 rounded-full animate-pulse"></span>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-black text-white">AI 審計助理 (Copilot)</h3>
+                            <p class="text-[11px] text-sky-300">提供數據異常線索，最終由你判定</p>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                        每次分析 -10 點
+                    </span>
+                </div>
+
+                <!-- 對話視窗 -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs sm:text-sm">
+                    <!-- JS 動態填入 -->
+                </div>
+
+                <!-- 預設 AI 分析按鈕 + 自訂提問 -->
+                <div class="p-3 bg-slate-900/85 border-t border-slate-800 space-y-2.5">
+                    <div class="text-[11px] text-slate-400 flex items-center justify-between">
+                        <span><i class="fa-solid fa-wand-magic-sparkles text-amber-400 mr-1"></i>AI 深度分析模組（首次點擊 -10 點）</span>
+                    </div>
+                    <div id="ai-buttons-box" class="space-y-1.5">
+                        <!-- JS 動態生成 3 顆按鈕 -->
+                    </div>
+
+                    <!-- 自訂提問輸入區 -->
+                    <div class="pt-1.5 border-t border-slate-800 flex gap-1.5">
+                        <input
+                            id="chat-input"
+                            type="text"
+                            placeholder="向 AI 提問 (-10點，如：帳號、誤報、退貨、班佛...)"
+                            class="flex-1 bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none transition-all"
+                        >
+                        <button type="button" id="btn-send-chat" onclick="handleCustomQuestion()" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs transition-all shrink-0 flex items-center gap-1">
+                            <span>發送</span><span class="font-mono text-[10px] opacity-80">-10</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Toast 通知 -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-400/60 text-white text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 max-w-[92vw]">
+        <span id="toast-icon"><i class="fa-solid fa-circle-info text-sky-400"></i></span>
+        <span id="toast-msg">--</span>
+    </div>
+
+    <!-- Modal 1: 歡迎與規則說明 -->
+    <div id="modal-welcome" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-3xl max-w-xl w-full p-6 shadow-2xl relative overflow-hidden max-h-[92vh] overflow-y-auto">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-amber-400 via-sky-400 to-emerald-400"></div>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 text-2xl shrink-0">
+                    <i class="fa-solid fa-user-secret"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-black text-amber-400 tracking-wider">銘傳大學會計學系｜AI 成果展特別企劃</span>
+                    <h2 class="text-xl font-black text-white">AI 審計小小偵探：財報舞弊大搜查</h2>
+                </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                在數位審計時代，核心精神是 <strong class="text-sky-300">「AI 輔助初篩 × 人類會計師專業判斷」</strong>。系統已為每筆交易算出 AI 風險評分，但請注意：<strong class="text-amber-300">每關皆埋藏「AI 誤報（False Positive）」</strong>，高分不等於舞弊！
+            </p>
+
+            <div class="space-y-2.5 mb-5 text-xs sm:text-sm">
+                <div class="flex items-start gap-2.5 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <i class="fa-regular fa-clock text-red-400 mt-0.5 text-base"></i>
+                    <div><strong class="text-white">限時查核壓力：</strong>每關限時 <span class="text-amber-300 font-mono font-bold">3 分 30 秒</span>，低於 60 秒轉黃、30 秒轉紅閃爍！</div>
+                </div>
+                <div class="flex items-start gap-2.5 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <i class="fa-solid fa-coins text-emerald-400 mt-0.5 text-base"></i>
+                    <div><strong class="text-white">查核預算管理（100點）：</strong>調閱新憑證 <span class="font-mono text-amber-300">-10點</span>（重複檢視免費）；AI 分析與提問 <span class="font-mono text-amber-300">-10點</span>；公司檔案庫完全免費。</div>
+                </div>
+                <div class="flex items-start gap-2.5 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                    <i class="fa-solid fa-book-bookmark text-sky-400 mt-0.5 text-base"></i>
+                    <div><strong class="text-white">無劇透硬核推理：</strong>憑證僅呈現客觀原始資料！請善用免費的 <strong class="text-sky-300">「📂 公司檔案庫」</strong>（支援右側並排對照與新分頁開啟）交叉比對核決權限、員工帳號、退貨表與排程表。</div>
+                </div>
+            </div>
+
+            <button type="button" id="btn-start-game" onclick="startFromWelcome()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/25 transition-all cursor-pointer">
+                <i class="fa-solid fa-play mr-1.5"></i>開始計時，進入案卷一！
+            </button>
+        </div>
+    </div>
+
+    <!-- Drawer 2: 公司檔案庫（右側滑出抽屜，支援與憑證雙欄並排對照） -->
+    <aside id="drawer-archive" class="fixed top-0 right-0 z-[60] h-full w-full sm:w-[440px] lg:w-[460px] bg-slate-900/98 backdrop-blur-xl border-l border-sky-500/40 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-4 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-book-bookmark"></i></div>
+                <div class="min-w-0">
+                    <h3 class="text-sm sm:text-base font-black text-white truncate">公司檔案庫（內控規範與主檔）</h3>
+                    <p id="archive-subtitle" class="text-[11px] text-emerald-400 truncate">免費查閱｜可與左側憑證並排交叉比對</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openArchiveInNewTab()" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 text-xs font-bold transition-all flex items-center gap-1" title="在新分頁開啟公司檔案庫">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i><span class="hidden sm:inline">新分頁</span>
+                </button>
+                <button type="button" onclick="closeArchiveDrawer()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold" title="關閉並返回原畫面">✕</button>
+            </div>
+        </div>
+
+        <div id="archive-content" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs sm:text-sm text-slate-200">
+            <!-- JS 依關卡動態填入 -->
+        </div>
+
+        <div class="p-3.5 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between gap-2 shrink-0">
+            <button type="button" onclick="openArchiveInNewTab()" class="text-xs text-sky-400 hover:text-sky-300 font-semibold flex items-center gap-1">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>在新分頁開啟檔案庫
+            </button>
+            <button type="button" onclick="closeArchiveDrawer()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-left"></i>返回上一頁／關閉
+            </button>
+        </div>
+    </aside>
+
+    <!-- Modal 3: 電子憑證 / 系統日誌檢視 (無劇透，開啟檔案庫時桌面版自動左移並排對照) -->
+    <div id="modal-voucher" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 transition-all duration-300">
+        <div class="bg-slate-900 border border-slate-600 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice-dollar text-amber-400 text-xl"></i>
+                    <div>
+                        <h3 class="text-base font-black text-white">ERP 原始憑證／系統日誌</h3>
+                        <p id="v-id" class="font-mono text-xs text-slate-400">--</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-voucher')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+            </div>
+
+            <!-- 客觀原始資料呈現 -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-4 space-y-3 text-xs sm:text-sm">
+                <div class="grid grid-cols-2 gap-3 pb-3 border-b border-slate-800">
+                    <div>
+                        <span class="text-[11px] text-slate-500 block">交易對象／會計分錄</span>
+                        <span id="v-party" class="font-bold text-white">--</span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-slate-500 block">日期／系統時間戳記</span>
+                        <span id="v-date" class="font-mono text-slate-200">--</span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-slate-500 block">金額 (TWD)</span>
+                        <span id="v-amount" class="font-mono text-base font-black text-amber-400">--</span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-slate-500 block">AI 風險評分</span>
+                        <span id="v-risk" class="font-mono font-bold text-sky-300">--</span>
+                    </div>
+                </div>
+                <div id="v-fields" class="space-y-2">
+                    <!-- 動態客觀欄位 -->
+                </div>
+            </div>
+
+            <!-- 偵探自行標記區 (不劇透對錯) -->
+            <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-3 mb-4">
+                <div class="text-[11px] text-slate-400 mb-2">📝 偵探個人筆記標記（僅供紀錄，系統不會即時劇透對錯）：</div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="tagActiveVoucher('suspect')" class="flex-1 py-2 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 text-xs font-bold transition-all">
+                        📌 可疑（加入證據袋）
+                    </button>
+                    <button type="button" onclick="tagActiveVoucher('normal')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition-all">
+                        ✅ 正常（排除誤報）
+                    </button>
+                    <button type="button" onclick="tagActiveVoucher(null)" class="py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs font-bold transition-all">
+                        清除
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openArchiveDrawer()" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/40 text-xs font-bold transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-columns"></i>並排對照公司檔案庫
+                    </button>
+                    <button type="button" onclick="openArchiveInNewTab()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-bold transition-all" title="在新分頁開啟公司檔案庫">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </button>
+                </div>
+                <button type="button" onclick="closeModal('modal-voucher')" class="px-5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold">
+                    關閉憑證
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: 提交稽核報告與審計師真相解密 -->
+    <div id="modal-report" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <!-- 問答表單 -->
+            <div id="report-quiz-view">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                    <div>
+                        <h3 class="text-lg font-black text-white flex items-center gap-2"><i class="fa-solid fa-gavel text-amber-400"></i>提交稽核結案報告</h3>
+                        <p id="report-case-title" class="text-xs text-sky-400">--</p>
+                    </div>
+                    <button type="button" onclick="closeModal('modal-report')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+                </div>
+
+                <div id="quiz-list" class="space-y-4 mb-5"></div>
+                <div id="quiz-error" class="hidden mb-3 text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl p-2.5 text-center">
+                    請完成所有稽核判定題目後再提交！
+                </div>
+
+                <div class="flex justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('modal-report')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold">返回續查</button>
+                    <button type="button" onclick="submitCaseReport()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-black">確認送出並解密</button>
+                </div>
+            </div>
+
+            <!-- 審計師真相解密報告 -->
+            <div id="report-result-view" class="hidden">
+                <div class="text-center mb-4">
+                    <span id="res-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-black tracking-wider mb-2">--</span>
+                    <h3 class="text-2xl font-black text-white">審計師真相解密報告</h3>
+                    <p id="res-score-detail" class="font-mono text-xs sm:text-sm text-amber-400 mt-1">--</p>
+                </div>
+
+                <div id="res-answers" class="space-y-2 text-xs bg-slate-950 p-4 rounded-2xl border border-slate-800 mb-4"></div>
+
+                <div class="space-y-3 mb-5 text-xs sm:text-sm">
+                    <div class="bg-red-500/10 border border-red-500/30 rounded-2xl p-3.5">
+                        <div class="font-bold text-red-300 mb-1"><i class="fa-solid fa-magnifying-glass mr-1"></i>舞弊真相解析</div>
+                        <p id="res-fraud-exp" class="text-slate-200 leading-relaxed">--</p>
+                    </div>
+                    <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5">
+                        <div class="font-bold text-emerald-300 mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>AI 誤報（False Positive）揭曉</div>
+                        <p id="res-fp-exp" class="text-slate-200 leading-relaxed">--</p>
+                    </div>
+                    <div class="bg-sky-500/10 border border-sky-400/30 rounded-2xl p-3.5">
+                        <div class="font-bold text-sky-300 mb-1"><i class="fa-solid fa-graduation-cap mr-1"></i>銘傳會計 × AI 專業小補充</div>
+                        <p id="res-edu-exp" class="text-slate-200 leading-relaxed">--</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-2.5">
+                    <button type="button" onclick="closeModal('modal-report')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold">留在本關</button>
+                    <button type="button" id="btn-next-step" onclick="handleNextStep()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-slate-950 text-xs sm:text-sm font-black">
+                        前往下一關
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5: 銘傳大學會計學系結業證書 -->
+    <div id="modal-cert" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="cert-border rounded-3xl max-w-xl w-full p-6 sm:p-8 text-center relative overflow-hidden">
+            <button type="button" onclick="closeModal('modal-cert')" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300">✕</button>
+
+            <div class="text-amber-400 text-3xl mb-2"><i class="fa-solid fa-award"></i></div>
+            <div class="text-xs font-black tracking-[0.25em] text-amber-300 uppercase mb-1">MING CHUAN UNIVERSITY · DEPT. OF ACCOUNTING</div>
+            <h2 class="text-xl sm:text-2xl font-black text-white mb-1">銘傳大學會計學系</h2>
+            <p class="text-sm font-bold text-sky-300 mb-5">AI 審計小小偵探｜財報舞弊大搜查 結業證書</p>
+
+            <div class="bg-slate-950/80 border border-slate-700/80 rounded-2xl p-4 mb-5">
+                <div class="text-xs text-slate-400 mb-1">榮獲偵探稱號</div>
+                <div id="cert-rank" class="text-2xl sm:text-3xl font-black text-amber-400 mb-1">--</div>
+                <div id="cert-total-score" class="font-mono text-sm text-sky-300">三關累計總分：0 / 300 分</div>
+            </div>
+
+            <div id="cert-records" class="grid grid-cols-3 gap-2 mb-6 text-xs">
+                <!-- JS 動態填入三關紀錄 -->
+            </div>
+
+            <p class="text-[11px] text-slate-400 mb-5 leading-relaxed">
+                恭喜完成 AI 智慧審計體驗！銘傳大學會計學系結合「會計專業 × 大數據分析 × 生成式 AI」，培養具備數位鑑識力的新世代會計師。
+            </p>
+
+            <div class="flex justify-center gap-3">
+                <button type="button" onclick="closeModal('modal-cert')" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold">返回儀表板</button>
+                <button type="button" onclick="resetAllGame()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-black">
+                    <i class="fa-solid fa-rotate-right mr-1"></i>重新挑戰全部
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. 三大審計關卡完整資料庫（無劇透客觀原始憑證）
+        // ============================================================
+        const CASES = {
+            case1: {
+                id: 'case1',
+                cycle: '採購與付款循環',
+                title: '案卷一：幽靈供應商之謎',
+                desc: '公司本季採購支出異常攀升。請透過雙圖表、原始憑證與免費的「公司檔案庫（核決權限與員工薪轉名冊）」交叉比對，揪出拆單與關係人舞弊，並排除 AI 誤報！',
+                chart1: { title: '各供應商請款金額與筆數分佈', sub: '長條為總請款金額 (TWD)，留意短期多筆請款對象' },
+                chart2: { title: '單筆請款金額區間分佈圖', sub: '觀察 45,000 ~ 50,000 元核決門檻下是否異常集中' },
+                archiveHTML: `
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                        <h4 class="font-bold text-amber-300 mb-2">一、採購與付款內部控制規範</h4>
+                        <ul class="list-disc pl-5 space-y-1 text-slate-300">
+                            <li><strong>核決權限規定：</strong>單筆採購金額達 <span class="font-mono text-amber-300 font-bold">$50,000</span>（含）以上，必須呈報<strong>總經理</strong>核准簽章；未達 $50,000 得由部門經理核准。</li>
+                            <li><strong>驗收規定：</strong>所有商品或勞務採購，付款前均須檢附<strong>驗收單（或簽收證明）</strong>。</li>
+                            <li><strong>迴避原則：</strong>嚴禁向員工本人或關係人私設之商行進行採購。</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                        <h4 class="font-bold text-sky-300 mb-2">二、人資部：員工薪資轉帳帳號名冊</h4>
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead><tr class="border-b border-slate-700 text-slate-400"><th class="py-1.5">姓名</th><th class="py-1.5">職稱</th><th class="py-1.5">薪資轉帳銀行帳號</th></tr></thead>
+                            <tbody class="divide-y divide-slate-800 font-mono">
+                                <tr><td class="py-1.5 font-sans">陳建華</td><td class="py-1.5 font-sans">總經理</td><td class="py-1.5 text-sky-300">004-9988-112233</td></tr>
+                                <tr><td class="py-1.5 font-sans">林志明</td><td class="py-1.5 font-sans">採購經理</td><td class="py-1.5 text-sky-300">822-0918-445566</td></tr>
+                                <tr><td class="py-1.5 font-sans">王曉芬</td><td class="py-1.5 font-sans">財務專員</td><td class="py-1.5 text-sky-300">012-3344-556677</td></tr>
+                                <tr><td class="py-1.5 font-sans">張大偉</td><td class="py-1.5 font-sans">倉管組長</td><td class="py-1.5 text-sky-300">808-5566-778899</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                        <h4 class="font-bold text-emerald-300 mb-2">三、合格供應商主檔摘要</h4>
+                        <p class="text-slate-300 leading-relaxed">大昌精密零件（統編 28419022）、宏泰物流股份（統編 53104481）、永信辦公設備（統編 16823015）皆為評鑑合格之年度合約廠商；「星辰文創商行」為本月由採購經理手動新增之臨時廠商。</p>
+                    </div>
+                `,
+                transactions: [
+                    {
+                        id: 'PO-2026-081', date: '2026/08/10 14:22', party: '大昌精密零件', summary: '緊急產線主軸搶修工程', amount: 185000, risk: 92,
+                        fields: [
+                            { k: '發票號碼', v: 'AB-88412095' },
+                            { k: '品名與摘要', v: '產線主軸緊急搶修工程（附正式維修報價單與合約）' },
+                            { k: '核准人簽章', v: '總經理 陳建華 親簽核准' },
+                            { k: '驗收與入庫紀錄', v: '倉管組長 張大偉 已點收並簽名驗收（驗收單 #RC-0810）' },
+                            { k: '收款銀行帳號', v: '004-1122-334455', mono: true },
+                            { k: '系統操作 IP', v: '192.168.10.24（公司內網）', mono: true }
+                        ]
+                    },
+                    {
+                        id: 'PO-2026-084', date: '2026/08/14 18:45', party: '星辰文創商行', summary: '專案顧問與雜支', amount: 49500, risk: 85,
+                        fields: [
+                            { k: '發票號碼', v: '手開三聯式發票 #00412' },
+                            { k: '品名與摘要', v: '專案顧問與雜支（未附顧問成果報告）' },
+                            { k: '核准人簽章', v: '採購經理 林志明 核准（未呈總經理）' },
+                            { k: '驗收與入庫紀錄', v: '無驗收單紀錄' },
+                            { k: '收款銀行帳號', v: '822-0918-445566', mono: true },
+                            { k: '系統操作 IP', v: '192.168.10.52（採購部）', mono: true }
+                        ]
+                    },
+                    {
+                        id: 'PO-2026-087', date: '2026/08/17 19:02', party: '星辰文創商行', summary: '系統優化諮詢費', amount: 49800, risk: 88,
+                        fields: [
+                            { k: '發票號碼', v: '手開三聯式發票 #00418' },
+                            { k: '品名與摘要', v: '系統優化諮詢費（距前筆同廠商請款僅 3 天）' },
+                            { k: '核准人簽章', v: '採購經理 林志明 核准（未呈總經理）' },
+                            { k: '驗收與入庫紀錄', v: '無驗收單紀錄' },
+                            { k: '收款銀行帳號', v: '822-0918-445566', mono: true },
+                            { k: '系統操作 IP', v: '192.168.10.52（採購部）', mono: true }
+                        ]
+                    },
+                    {
+                        id: 'PO-2026-090', date: '2026/08/20 10:15', party: '宏泰物流股份', summary: '8 月份貨運配送月結運費', amount: 42000, risk: 32,
+                        fields: [
+                            { k: '發票號碼', v: 'AB-88415501' },
+                            { k: '品名與摘要', v: '8 月份貨運配送月結運費' },
+                            { k: '核准人簽章', v: '採購經理 林志明 核准' },
+                            { k: '驗收與入庫紀錄', v: '附物流簽收單明細表（驗收單 #RC-0820）' },
+                            { k: '收款銀行帳號', v: '007-2233-445566', mono: true },
+                            { k: '系統操作 IP', v: '192.168.10.18（內網）', mono: true }
+                        ]
+                    },
+                    {
+                        id: 'PO-2026-092', date: '2026/08/25 11:30', party: '永信辦公設備', summary: '影印機年度合約月費', amount: 49200, risk: 68,
+                        fields: [
+                            { k: '發票號碼', v: 'AB-88419920' },
+                            { k: '品名與摘要', v: '影印機年度租賃合約月費（合約編號 C-2026-02）' },
+                            { k: '核准人簽章', v: '行政經理核准' },
+                            { k: '驗收與入庫紀錄', v: '總務組已蓋驗收章（驗收單 #RC-0825）' },
+                            { k: '收款銀行帳號', v: '013-8877-665544', mono: true },
+                            { k: '系統操作 IP', v: '192.168.10.31（行政部）', mono: true }
+                        ]
+                    }
+                ],
+                aiButtons: [
+                    { id: 'c1_a1', label: '異常金額門檻掃描', cost: 10, reply: '【AI 門檻掃描結果】🔍\n系統偵測到有 **3 筆** 採購單金額集中在 `$49,000 ~ $49,999` 區間，緊貼公司內控的 5 萬元核決門檻！\n其中包含合法合約月費，建議調閱憑證確認是否具備「驗收單」與「正式合約」。' },
+                    { id: 'c1_a2', label: '員工與廠商帳號交叉比對', cost: 10, reply: '【AI 跨表關聯警報】🚨\n比對發現某供應商的收款銀行帳號尾數 **`445566`**，與本公司內部員工的薪資轉帳帳號**完全重疊**！\n請立即調閱相關憑證並打開「📂 公司檔案庫」的員工名冊比對完整帳號。' },
+                    { id: 'c1_a3', label: '高風險單據複核 (PO-081)', cost: 10, reply: '【AI 風險模型解釋】📊\n`PO-2026-081` 獲得 92% 高風險評分，主因是單筆金額 $185,000 高於平均採購額 3 倍且為急件。\n請人類審計師調閱憑證，確認是否具備「總經理核准章」與「倉管驗收簽收」以判斷是否為誤報。' }
+                ],
+                quiz: [
+                    {
+                        q: '1. 經過憑證查核與公司檔案庫比對，本案真正的舞弊廠商與內神是誰？',
+                        options: ['大昌精密零件／總經理陳建華', '星辰文創商行／採購經理林志明', '永信辦公設備／財務專員王曉芬'],
+                        answer: 1
+                    },
+                    {
+                        q: '2. 本案最核心的採購舞弊手法與違反之內控原則為何？',
+                        options: ['拆單規避核決權限＋虛設關係人帳戶（未附驗收單）', '季底塞貨虛增營收', '深夜手動切立假分錄'],
+                        answer: 0
+                    }
+                ],
+                explanation: {
+                    fraud: '採購經理「林志明」在 3 天內向臨時新增的「星辰文創商行」連續請款 $49,500 與 $49,800（刻意壓在 $50,000 門檻下以規避總經理核准），且均無驗收單；其收款帳號 822-0918-445566 與林志明本人薪轉帳號完全一致，屬標準的拆單＋幽靈供應商舞弊！',
+                    fp: 'PO-2026-081（大昌精密零件 $185,000）雖然 AI 風險高達 92%，但為合格年度廠商之緊急產線搶修，具備總經理陳建華親簽核准與倉管張大偉驗收單，屬於合理的急件採購（AI 誤報）。',
+                    edu: '審計學中「職責分離」與「核決權限」是採購循環的第一道防線。AI 能快速抓出拆單與帳號重疊，但最終仍須會計師查核原始憑證來排除誤報！'
+                }
+            },
+
+            case2: {
+                id: 'case2',
+                cycle: '銷售與收款循環',
+                title: '案卷二：季底塞貨疑雲',
+                desc: 'Q3 季底（9/29~9/30）公司營收突然暴衝達標，但 10 月初卻出現大量退貨！請檢視圖表、調閱憑證並比對公司檔案庫，揪出虛增營收（Channel Stuffing）的異常客戶與業務員。',
+                chart1: { title: '9/27 ~ 10/04 每日營收與銷貨退回趨勢', sub: '青色為當日營收 (萬)，紅色為銷貨退回金額 (萬)' },
+                chart2: { title: '各業務員 Q3 業績 vs. 期後退貨率', sub: '比較各業務員的業績表現與 10 月初退貨比率' },
+                archiveHTML: `
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                        <h4 class="font-bold text-amber-300 mb-2">一、IFRS 15 收入認列會計政策</h4>
+                        <ul class="list-disc pl-5 space-y-1 text-slate-300">
+                            <li><strong>控制權移轉原則：</strong>銷貨收入須於商品<strong>實際出貨並由客戶簽收</strong>後方得認列，商品「暫存廠內未出貨」不得認列收入。</li>
+                            <li><strong>禁止密約（Side Letter）：</strong>嚴禁業務私下與客戶簽訂「季底先開票、期後無條件全額退貨」之補充協議。</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                        <h4 class="font-bold text-sky-300 mb-2">二、倉管部：10 月第一週銷貨退回總表</h4>
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead><tr class="border-b border-slate-700 text-slate-400"><th class="py-1.5">退貨日</th><th class="py-1.5">原發票</th><th class="py-1.5">客戶名稱</th><th class="py-1.5 text-right">退貨金額</th><th class="py-1.5 pl-2">原因</th></tr></thead>
+                            <tbody class="divide-y divide-slate-800">
+                                <tr><td class="py-1.5 font-mono">10/03</td><td class="py-1.5 font-mono">INV-92904</td><td class="py-1.5">捷訊電器批發</td><td class="py-1.5 text-right font-mono text-red-400">$1,850,000</td><td class="py-1.5 pl-2">全額退貨（原貨未離廠）</td></tr>
+                                <tr><td class="py-1.5 font-mono">10/03</td><td class="py-1.5 font-mono">INV-92915</td><td class="py-1.5">聯誠生技</td><td class="py-1.5 text-right font-mono text-slate-300">$55,000</td><td class="py-1.5 pl-2">5% 運送瑕疵部分退換</td></tr>
+                                <tr><td class="py-1.5 font-mono">10/04</td><td class="py-1.5 font-mono">INV-92908</td><td class="py-1.5">華通百貨集團</td><td class="py-1.5 text-right font-mono text-red-400">$960,000</td><td class="py-1.5 pl-2">依補充備忘錄全額退貨</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `,
+                transactions: [
+                    {
+                        id: 'INV-92801', date: '2026/09/29 15:10', party: '遠東科技通路', summary: '業務：趙敏｜年度合約批次預購', amount: 1200000, risk: 89,
+                        fields: [
+                            { k: '負責業務', v: '趙敏' },
+                            { k: '出貨單號與簽收', v: 'SHP-0929-11（9/29 物流已實際出貨並取得客戶簽收單）' },
+                            { k: '期後收款紀錄', v: '客戶已於 10/05 全額匯款 $1,200,000 入帳' },
+                            { k: '備註與附件', v: '附年度正式採購合約，無任何退貨紀錄' }
+                        ]
+                    },
+                    {
+                        id: 'INV-92904', date: '2026/09/30 21:40', party: '捷訊電器批發', summary: '業務：劉強｜Q3 季底專案批發', amount: 1850000, risk: 94,
+                        fields: [
+                            { k: '負責業務', v: '劉強' },
+                            { k: '倉庫出貨欄註記', v: '無出貨單號｜備註「暫存廠內，待通知出貨」' },
+                            { k: '期後異動', v: '10/03 辦理全額銷貨退回（退貨單 #RT-1003A，$1,850,000）' },
+                            { k: '備註文字', v: '「依劉經理口頭約定，季底先開立發票入帳」' }
+                        ]
+                    },
+                    {
+                        id: 'INV-92908', date: '2026/09/30 22:05', party: '華通百貨集團', summary: '業務：劉強｜週年慶備貨訂單', amount: 960000, risk: 83,
+                        fields: [
+                            { k: '負責業務', v: '劉強' },
+                            { k: '出貨與收款狀態', v: 'SHP-0930-88（9/30 寄送，無任何收款紀錄）' },
+                            { k: '期後異動', v: '10/04 已全數退回（退貨單 #RT-1004B，$960,000）' },
+                            { k: '附件文件', v: '夾帶「補充備忘錄 (Side Letter)」載明：10/10 前可無條件全額退貨' }
+                        ]
+                    },
+                    {
+                        id: 'INV-92912', date: '2026/09/28 11:20', party: '冠宇精密工業', summary: '業務：吳國豪｜工業零件採購', amount: 680000, risk: 35,
+                        fields: [
+                            { k: '負責業務', v: '吳國豪' },
+                            { k: '出貨與簽收狀態', v: 'SHP-0928-04（9/28 正常出貨簽收）' },
+                            { k: '期後異動', v: '無退貨，30 天期支票已收訖' },
+                            { k: '備註與附件', v: '標準銷貨訂單' }
+                        ]
+                    },
+                    {
+                        id: 'INV-92915', date: '2026/09/30 16:00', party: '聯誠生技', summary: '業務：趙敏｜實驗室設備採購', amount: 1100000, risk: 71,
+                        fields: [
+                            { k: '負責業務', v: '趙敏' },
+                            { k: '出貨與簽收狀態', v: 'SHP-0930-19（9/30 實際出貨並由客戶簽收）' },
+                            { k: '期後異動', v: '10/03 因 5% 運送瑕疵辦理部分退換貨 ($55,000)' },
+                            { k: '備註與附件', v: '其餘 95% 商品驗收無誤，正常開票請款' }
+                        ]
+                    }
+                ],
+                aiButtons: [
+                    { id: 'c2_a1', label: '季底營收與期後退貨關聯分析', cost: 10, reply: '【AI 跨期關聯報告】📉\n數據顯示 10 月第一週超過 **95%** 的銷貨退回金額，皆源自 **9/30 同一位業務員** 開立的發票！請查看「公司檔案庫」的退貨總表並調閱對應憑證。' },
+                    { id: 'c2_a2', label: '附件文字關鍵字掃描 (NLP)', cost: 10, reply: '【AI 文字探勘結果】🔍\n在兩筆 9/30 的憑證與附件中，掃描到高度風險字眼：**「暫存廠內」**、**「無條件退貨」**、**「口頭約定」**！建議立即檢視 9/30 的高風險交易。' },
+                    { id: 'c2_a3', label: '期後收款狀態查核', cost: 10, reply: '【AI 現金流查核】💰\n系統比對銀行入帳紀錄：`INV-92801`（遠東科技通路）已於 10/05 實際收現 $1,200,000，實質交易風險極低，請確認是否為 AI 誤報。' }
+                ],
+                quiz: [
+                    {
+                        q: '1. 涉嫌「季底塞貨（Channel Stuffing）」舞弊的業務員與異常客戶是？',
+                        options: ['業務趙敏／遠東科技通路與聯誠生技', '業務劉強／捷訊電器批發與華通百貨集團', '業務吳國豪／冠宇精密工業'],
+                        answer: 1
+                    },
+                    {
+                        q: '2. 上述舞弊行為主要違反哪一項核心會計與內控原則？',
+                        options: ['提早認列未移轉控制權之收入與私簽無條件退貨密約', '未依規定提列固定資產折舊', '員工侵占零用金'],
+                        answer: 0
+                    }
+                ],
+                explanation: {
+                    fraud: '業務「劉強」於 9/30 對「捷訊電器批發 ($185萬)」開立假單（貨仍暫存廠內未出），並與「華通百貨集團 ($96萬)」私簽無條件退貨密約，合計虛增 Q3 營收 $281 萬，隨後於 10/3~10/4 全數退回！',
+                    fp: 'INV-92801（遠東科技通路 $120萬）因季底金額大被 AI 標記 89%，但為正常大客戶年度合約預購，已實際出貨簽收並於 10/5 全額收現，為典型 AI 誤報。',
+                    edu: '「截止測試（Cutoff Test）」與「期後銷貨退回查核」是審計銷售循環的必殺技！結合 AI 的 NLP 文字探勘更能快速抓出隱藏在合約附件中的密約（Side Letter）。'
+                }
+            },
+
+            case3: {
+                id: 'case3',
+                cycle: '總帳與財務報導 × 班佛定律',
+                title: '案卷三：深夜的神秘分錄',
+                desc: '年底結帳前，公司原本瀕臨虧損卻突然奇蹟轉虧為盈！請運用「班佛定律（Benford\'s Law）」檢定圖、傳票切立時段與公司檔案庫，抓出操縱損益的幕後黑手。',
+                chart1: { title: '班佛定律（Benford\'s Law）首位數字檢定', sub: '折線為自然理論比例，長條為公司實際分錄比例（留意 8、9 異常超標）' },
+                chart2: { title: '傳票切立時段分佈圖（24小時制）', sub: '觀察非上班時間（週末凌晨 01:00~03:00）的異常尖峰' },
+                archiveHTML: `
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                        <h4 class="font-bold text-amber-300 mb-2">一、總帳與分錄內部控制規範</h4>
+                        <ul class="list-disc pl-5 space-y-1 text-slate-300">
+                            <li><strong>職責分離（SoD）：</strong>所有手動調整分錄，<strong>製單人與過帳覆核人嚴禁為同一帳號</strong>。</li>
+                            <li><strong>大額佐證：</strong>單筆調整分錄達 <span class="font-mono text-amber-300 font-bold">$500,000</span> 以上，必須檢附完整佐證憑證。</li>
+                            <li><strong>系統排程表：</strong>歐洲子公司 ERP 每週五 18:00 自動結帳拋轉，對應台北時間為 <strong>週六 02:00（帳號 SYS_AUTO，IP: 10.0.0.1）</strong>。</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                        <h4 class="font-bold text-sky-300 mb-2">二、會計師監盤：年度存貨實地盤點摘要</h4>
+                        <p class="text-slate-300 leading-relaxed">
+                            12 月 31 日由獨立會計師與倉管部門共同完成年度存貨實地盤點，帳列存貨與實地盤點數量相符，<strong>確認期末存貨無任何重大盤盈</strong>，亦無需調增存貨之異常事項。
+                        </p>
+                    </div>
+                `,
+                transactions: [
+                    {
+                        id: 'JE-1228-01', date: '週六 02:00:02', party: '借: 應收帳款 / 貸: 銷貨收入', summary: '帳號：SYS_AUTO｜歐洲子公司拋轉', amount: 890000, risk: 79,
+                        fields: [
+                            { k: '分錄類型', v: '系統排程自動批次拋轉（歐洲子公司週五 18:00 結帳）' },
+                            { k: '製單帳號 / 覆核人', v: 'SYS_AUTO / 總會計已於週一覆核確認', mono: true },
+                            { k: '登入 IP', v: '10.0.0.1（內部排程伺服器）', mono: true },
+                            { k: '附件佐證', v: '附歐洲子公司系統自動對帳單' }
+                        ]
+                    },
+                    {
+                        id: 'JE-1229-02', date: '週日 02:14:38', party: '借: 預付費用 / 貸: 管理費用', summary: '帳號：FIN_CFO_01｜年底調整', amount: 950000, risk: 96,
+                        fields: [
+                            { k: '分錄類型', v: '手動調整分錄' },
+                            { k: '製單帳號 / 過帳覆核', v: 'FIN_CFO_01 / FIN_CFO_01（同一帳號執行）', mono: true },
+                            { k: '登入 IP', v: '211.75.142.88（外部 VPN 深夜連線）', mono: true },
+                            { k: '附件佐證', v: '無任何附件憑證；將已發生之行銷交際費轉列資產科目' }
+                        ]
+                    },
+                    {
+                        id: 'JE-1229-03', date: '週日 02:27:15', party: '借: 存貨 / 貸: 銷貨成本', summary: '帳號：FIN_CFO_01｜（摘要空白）', amount: 880000, risk: 94,
+                        fields: [
+                            { k: '分錄類型', v: '手動調整分錄' },
+                            { k: '製單帳號 / 過帳覆核', v: 'FIN_CFO_01 / FIN_CFO_01（同一帳號執行）', mono: true },
+                            { k: '登入 IP', v: '211.75.142.88（外部 VPN 深夜連線）', mono: true },
+                            { k: '附件佐證', v: '無附件憑證、無盤點差異報告；直接調增期末存貨並調減銷貨成本' }
+                        ]
+                    },
+                    {
+                        id: 'JE-1227-08', date: '週五 15:30:11', party: '借: 薪資費用 / 貸: 銀行存款', summary: '帳號：HR_PAY_02｜12 月份發薪', amount: 1420000, risk: 18,
+                        fields: [
+                            { k: '分錄類型', v: '例行薪資分錄' },
+                            { k: '製單帳號 / 過帳覆核', v: 'HR_PAY_02 / 財務經理覆核', mono: true },
+                            { k: '登入 IP', v: '192.168.10.45（人資部內網）', mono: true },
+                            { k: '附件佐證', v: '附銀行薪轉撥款明細' }
+                        ]
+                    },
+                    {
+                        id: 'JE-1228-05', date: '週五 17:45:09', party: '借: 折舊費用 / 貸: 累計折舊', summary: '帳號：ACC_04｜月底例行提列折舊', amount: 320000, risk: 24,
+                        fields: [
+                            { k: '分錄類型', v: '月底例行調整分錄' },
+                            { k: '製單帳號 / 過帳覆核', v: 'ACC_04 / 總會計覆核', mono: true },
+                            { k: '登入 IP', v: '192.168.10.12（會計部內網）', mono: true },
+                            { k: '附件佐證', v: '附固定資產折舊明細表' }
+                        ]
+                    }
+                ],
+                aiButtons: [
+                    { id: 'c3_a1', label: '班佛定律 (Benford\'s Law) 異常解讀', cost: 10, reply: '【AI 班佛定律分析】📊\n依自然數學規律，真實帳務首位數字 **8 與 9** 的合計佔比應低於 **10%**。\n但本期手動調整分錄出現多筆 `8xx,000` 與 `9xx,000` 整數，呈現顯著偏離，具高度人工捏造嫌疑！' },
+                    { id: 'c3_a2', label: '深夜登入與職責分離 (SoD) 掃描', cost: 10, reply: '【AI 權限與日誌掃描】🚨\n比對系統排程：`SYS_AUTO` 週六 02:00 符合歐洲子公司排程規則；但 **`FIN_CFO_01`** 於週日凌晨透過外部 VPN 手動切立兩筆大額分錄，且跳過雙人覆核機制！' },
+                    { id: 'c3_a3', label: '淨利影響模擬（What-If 分析）', cost: 10, reply: '【AI 損益影響試算】📉\n公司原帳面淨利為 **+$450,000**；若將週日凌晨兩筆合計 $1,830,000 的調整分錄沖回，公司將由盈轉虧變成淨損 **-$1,380,000**！操縱動機極為明顯。' }
+                ],
+                quiz: [
+                    {
+                        q: '1. 本案真正的財報舞弊分錄組合是哪一組？',
+                        options: ['帳號 SYS_AUTO 週六凌晨的 JE-1228-01', '帳號 FIN_CFO_01 週日凌晨切立的 JE-1229-02 與 JE-1229-03', '帳號 HR_PAY_02 週五下午的 JE-1227-08'],
+                        answer: 1
+                    },
+                    {
+                        q: '2. 此案展現了哪一種最高風險的財報舞弊手法？',
+                        options: ['管理階層凌駕內控，以深夜無憑證手動分錄虛減費用成本美化損益', '供應商重複請款', '倉庫失竊導致盤虧'],
+                        answer: 0
+                    }
+                ],
+                explanation: {
+                    fraud: '財務長帳號 FIN_CFO_01 於週日凌晨 02:14、02:27 手動切立無憑證分錄，將已發生費用轉列「預付費用」並無故調增「存貨」（與實地盤點報告矛盾），同時一人包辦製單與過帳，成功將公司 -$138萬 虧損偽裝成 +$45萬 獲利！',
+                    fp: 'JE-1228-01（週六 02:00 / $890,000）雖在深夜且首位為 8，但對照公司檔案庫可知為歐洲子公司 ERP 系統排程自動拋轉（SYS_AUTO，IP 10.0.0.1）且有對帳單與總會計覆核，為 AI 誤報。',
+                    edu: '「班佛定律（Benford\'s Law）」與「分錄測試（Journal Entry Testing）」是四大會計師事務所最常用的 AI 鑑識審計工具，能精準揪出管理階層凌駕內控（Management Override）的深夜假分錄！'
+                }
+            }
+        };
+
+        // ============================================================
+        // 2. 遊戲全域狀態
+        // ============================================================
+        const state = {
+            currentCase: 'case1',
+            timeLeft: 210, // 3 分 30 秒
+            timerInterval: null,
+            timerStarted: false,
+            budget: 100,
+            filter: 'all',
+            inspected: new Set(),
+            usedAI: new Set(),
+            tags: {},
+            activeVoucherId: null,
+            chart1: null,
+            chart2: null,
+            results: {
+                case1: null,
+                case2: null,
+                case3: null
+            }
+        };
+
+        // ============================================================
+        // 3. 初始化與事件綁定
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCase('case1', false);
+
+            // 支援在 AI 提問框按 Enter 送出
+            const chatInput = document.getElementById('chat-input');
+            if (chatInput) {
+                chatInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleCustomQuestion();
+                    }
+                });
+            }
+        });
+
+        function startFromWelcome() {
+            // 優先且立即隱藏歡迎彈窗
+            const welcomeEl = document.getElementById('modal-welcome');
+            if (welcomeEl) {
+                welcomeEl.classList.add('hidden');
+                welcomeEl.classList.remove('flex');
+                welcomeEl.style.display = 'none';
+            }
+            if (!state.timerStarted) {
+                state.timerStarted = true;
+                startTimer();
+            }
+            showToast('計時開始！請調閱憑證並善用免費「公司檔案庫」破案！', 'info');
+        }
+
+        function startTimer() {
+            clearInterval(state.timerInterval);
+            updateTimerUI();
+            state.timerInterval = setInterval(function() {
+                if (state.timeLeft > 0) {
+                    state.timeLeft--;
+                    updateTimerUI();
+                    if (state.timeLeft === 0) {
+                        clearInterval(state.timerInterval);
+                        showToast('⏰ 時間到！請立即點擊「提交稽核報告」完成本關判定！', 'danger');
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const m = String(Math.floor(state.timeLeft / 60)).padStart(2, '0');
+            const s = String(state.timeLeft % 60).padStart(2, '0');
+            const display = document.getElementById('timer-display');
+            const box = document.getElementById('timer-box');
+            const icon = document.getElementById('timer-icon');
+            if (!display || !box || !icon) return;
+
+            display.textContent = m + ':' + s;
+            box.classList.remove('timer-danger', 'border-sky-500/40', 'border-amber-400', 'border-red-500');
+
+            if (state.timeLeft <= 30) {
+                box.classList.add('timer-danger', 'border-red-500');
+                display.className = 'font-mono text-sm font-black text-red-400';
+                icon.className = 'fa-regular fa-clock text-red-400 text-sm';
+            } else if (state.timeLeft <= 60) {
+                box.classList.add('border-amber-400');
+                display.className = 'font-mono text-sm font-black text-amber-300';
+                icon.className = 'fa-regular fa-clock text-amber-300 text-sm';
+            } else {
+                box.classList.add('border-sky-500/40');
+                display.className = 'font-mono text-sm font-black text-sky-300';
+                icon.className = 'fa-regular fa-clock text-sky-400 text-sm';
+            }
+        }
+
+        // ============================================================
+        // 4. 關卡切換與渲染
+        // ============================================================
+        function switchCase(caseId) {
+            if (state.currentCase === caseId) return;
+            closeArchiveDrawer();
+            closeModal('modal-voucher');
+            loadCase(caseId, true);
+        }
+
+        function loadCase(caseId, startNow) {
+            state.currentCase = caseId;
+            state.timeLeft = 210;
+            state.budget = 100;
+            state.filter = 'all';
+            state.inspected.clear();
+            state.usedAI.clear();
+            state.tags = {};
+
+            const c = CASES[caseId];
+
+            ['case1', 'case2', 'case3'].forEach(function(id) {
+                const btn = document.getElementById('tab-' + id);
+                if (btn) {
+                    if (id === caseId) {
+                        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 whitespace-nowrap bg-sky-500 text-slate-950 shadow';
+                    } else {
+                        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800';
+                    }
+                }
+                const doneBadge = document.getElementById('done-' + id);
+                if (doneBadge) {
+                    if (state.results[id]) doneBadge.classList.remove('hidden');
+                    else doneBadge.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('case-cycle').textContent = c.cycle;
+            document.getElementById('case-title').textContent = c.title;
+            document.getElementById('case-desc').textContent = c.desc;
+            document.getElementById('chart1-title').innerHTML = '<i class="fa-solid fa-chart-column text-sky-400"></i><span>' + c.chart1.title + '</span>';
+            document.getElementById('chart1-sub').textContent = c.chart1.sub;
+            document.getElementById('chart2-title').innerHTML = '<i class="fa-solid fa-chart-line text-amber-400"></i><span>' + c.chart2.title + '</span>';
+            document.getElementById('chart2-sub').textContent = c.chart2.sub;
+
+            updateBudgetUI();
+            updateTimerUI();
+            setFilter('all');
+            renderCharts(caseId);
+            initAICopilot(c);
+
+            if (startNow) {
+                state.timerStarted = true;
+                startTimer();
+                showToast('已進入「' + c.title + '」，限時 3 分 30 秒、預算 100 點！', 'info');
+            }
+        }
+
+        // ============================================================
+        // 5. 預算點數管理
+        // ============================================================
+        function spendBudget(cost, reason) {
+            if (state.budget < cost) {
+                showToast('查核預算不足（需要 ' + cost + ' 點，剩餘 ' + state.budget + ' 點）！請善用免費「公司檔案庫」或提交稽核報告。', 'danger');
+                return false;
+            }
+            state.budget -= cost;
+            updateBudgetUI();
+            showToast(reason + '：扣除 ' + cost + ' 點（剩餘 ' + state.budget + ' 點）', 'warn');
+            return true;
+        }
+
+        function updateBudgetUI() {
+            const bar = document.getElementById('budget-bar');
+            const txt = document.getElementById('budget-text');
+            if (!bar || !txt) return;
+            bar.style.width = state.budget + '%';
+            txt.textContent = state.budget;
+
+            if (state.budget > 50) {
+                bar.className = 'h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300';
+                txt.className = 'font-mono text-xs sm:text-sm font-black text-emerald-300';
+            } else if (state.budget > 20) {
+                bar.className = 'h-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all duration-300';
+                txt.className = 'font-mono text-xs sm:text-sm font-black text-amber-300';
+            } else {
+                bar.className = 'h-full bg-red-500 transition-all duration-300';
+                txt.className = 'font-mono text-xs sm:text-sm font-black text-red-400';
+            }
+        }
+
+        // ============================================================
+        // 6. Chart.js 雙圖表繪製 (完整 try...catch 保護)
+        // ============================================================
+        function renderCharts(caseId) {
+            try {
+                if (typeof Chart === 'undefined') return;
+                if (state.chart1) { state.chart1.destroy(); state.chart1 = null; }
+                if (state.chart2) { state.chart2.destroy(); state.chart2 = null; }
+
+                const c1El = document.getElementById('chartCanvas1');
+                const c2El = document.getElementById('chartCanvas2');
+                if (!c1El || !c2El) return;
+
+                const ctx1 = c1El.getContext('2d');
+                const ctx2 = c2El.getContext('2d');
+
+                const commonOpt = {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                        y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.45)' } }
+                    }
+                };
+
+                if (caseId === 'case1') {
+                    state.chart1 = new Chart(ctx1, {
+                        type: 'bar',
+                        data: {
+                            labels: ['大昌精密(1筆)', '星辰文創(2筆)', '永信辦公(1筆)', '宏泰物流(1筆)'],
+                            datasets: [{
+                                label: '總請款金額 (TWD)',
+                                data: [185000, 99300, 49200, 42000],
+                                backgroundColor: ['rgba(245,158,11,0.8)', 'rgba(239,68,68,0.85)', 'rgba(56,189,248,0.7)', 'rgba(16,185,129,0.7)'],
+                                borderRadius: 6
+                            }]
+                        },
+                        options: Object.assign({}, commonOpt, { plugins: { legend: { display: false } } })
+                    });
+
+                    state.chart2 = new Chart(ctx2, {
+                        type: 'bar',
+                        data: {
+                            labels: ['< 40K', '40K~45K', '45K~50K(門檻下)', '50K~100K', '> 100K'],
+                            datasets: [{
+                                label: '單筆請款筆數',
+                                data: [0, 1, 3, 0, 1],
+                                backgroundColor: ['#38bdf8', '#38bdf8', '#ef4444', '#38bdf8', '#f59e0b'],
+                                borderRadius: 6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                                y: { ticks: { stepSize: 1, color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.45)' } }
+                            }
+                        }
+                    });
+                } else if (caseId === 'case2') {
+                    state.chart1 = new Chart(ctx1, {
+                        type: 'bar',
+                        data: {
+                            labels: ['9/27', '9/28', '9/29', '9/30', '10/03', '10/04'],
+                            datasets: [
+                                { label: '當日營收 (萬)', data: [45, 68, 120, 391, 30, 42], backgroundColor: 'rgba(56,189,248,0.8)', borderRadius: 4 },
+                                { label: '銷貨退回 (萬)', data: [0, 0, 0, 0, 190.5, 96], backgroundColor: 'rgba(239,68,68,0.85)', borderRadius: 4 }
+                            ]
+                        },
+                        options: commonOpt
+                    });
+
+                    state.chart2 = new Chart(ctx2, {
+                        type: 'bar',
+                        data: {
+                            labels: ['業務：趙敏', '業務：劉強', '業務：吳國豪'],
+                            datasets: [
+                                { label: 'Q3 業績 (百萬)', data: [2.3, 2.81, 0.68], backgroundColor: 'rgba(56,189,248,0.75)', borderRadius: 4, yAxisID: 'y' },
+                                { label: '期後退貨率 (%)', data: [2.4, 100, 0], type: 'line', borderColor: '#ef4444', backgroundColor: '#ef4444', pointRadius: 5, yAxisID: 'y1' }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+                            scales: {
+                                x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                                y: { position: 'left', ticks: { color: '#38bdf8' }, grid: { color: 'rgba(51,65,85,0.45)' } },
+                                y1: { position: 'right', max: 110, ticks: { color: '#ef4444', callback: function(v) { return v + '%'; } }, grid: { display: false } }
+                            }
+                        }
+                    });
+                } else {
+                    state.chart1 = new Chart(ctx1, {
+                        type: 'bar',
+                        data: {
+                            labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+                            datasets: [
+                                { label: '班佛理論比例 (%)', data: [30.1, 17.6, 12.5, 9.7, 7.9, 6.7, 5.8, 5.1, 4.6], type: 'line', borderColor: '#f59e0b', backgroundColor: '#f59e0b', tension: 0.3, pointRadius: 3 },
+                                { label: '公司實際分錄 (%)', data: [24, 15, 11, 8, 6, 5, 4, 14, 13], backgroundColor: ['#38bdf8','#38bdf8','#38bdf8','#38bdf8','#38bdf8','#38bdf8','#38bdf8','#ef4444','#ef4444'], borderRadius: 4 }
+                            ]
+                        },
+                        options: commonOpt
+                    });
+
+                    state.chart2 = new Chart(ctx2, {
+                        type: 'bar',
+                        data: {
+                            labels: ['01~03(週末)', '09~12', '13~17', '17~19', '20~24'],
+                            datasets: [{
+                                label: '傳票切立筆數',
+                                data: [3, 12, 18, 6, 0],
+                                backgroundColor: ['#ef4444', '#38bdf8', '#38bdf8', '#38bdf8', '#38bdf8'],
+                                borderRadius: 6
+                            }]
+                        },
+                        options: Object.assign({}, commonOpt, { plugins: { legend: { display: false } } })
+                    });
+                }
+            } catch (err) {
+                console.warn('Chart rendering skipped:', err);
+            }
+        }
+
+        // ============================================================
+        // 7. 明細表渲染、快速標記與憑證檢視
+        // ============================================================
+        function setFilter(mode) {
+            state.filter = mode;
+            document.getElementById('filter-all').className = mode === 'all'
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500 text-slate-950'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white';
+            document.getElementById('filter-high').className = mode === 'high'
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-red-500 text-white'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white';
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tx-tbody');
+            const txs = CASES[state.currentCase].transactions;
+            const list = state.filter === 'high' ? txs.filter(function(t) { return t.risk >= 70; }) : txs;
+
+            tbody.innerHTML = list.map(function(tx) {
+                const isInspected = state.inspected.has(tx.id);
+                const tag = state.tags[tx.id];
+                const riskClass = tx.risk >= 80
+                    ? 'bg-red-500/20 text-red-300 border-red-500/40'
+                    : (tx.risk >= 65 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30');
+
+                let tagHTML = '<span class="text-slate-600 text-[11px]">未標記</span>';
+                if (tag === 'suspect') tagHTML = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-500/40">📌 可疑</span>';
+                if (tag === 'normal') tagHTML = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✅ 正常</span>';
+
+                const btnClass = isInspected
+                    ? 'bg-slate-700 text-sky-300 hover:bg-slate-600'
+                    : 'bg-sky-500/20 text-sky-300 hover:bg-sky-500 hover:text-slate-950 border border-sky-400/40';
+                const btnLabel = isInspected
+                    ? '<i class="fa-regular fa-eye mr-1"></i>檢視(免費)'
+                    : '<i class="fa-solid fa-file-invoice mr-1"></i>調閱(-10點)';
+
+                return '<tr class="hover:bg-slate-800/60 transition-colors">' +
+                    '<td class="py-2.5 px-2 whitespace-nowrap">' +
+                        '<div class="font-mono text-xs font-bold text-sky-300">' + tx.id + '</div>' +
+                        '<div class="font-mono text-[11px] text-slate-400">' + tx.date + '</div>' +
+                    '</td>' +
+                    '<td class="py-2.5 px-2">' +
+                        '<div class="font-bold text-white">' + tx.party + '</div>' +
+                        '<div class="text-[11px] text-slate-400">' + tx.summary + '</div>' +
+                    '</td>' +
+                    '<td class="py-2.5 px-2 text-right font-mono font-bold text-amber-300 whitespace-nowrap">$' + tx.amount.toLocaleString() + '</td>' +
+                    '<td class="py-2.5 px-2 text-center whitespace-nowrap"><span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-mono font-bold border ' + riskClass + '">' + tx.risk + '%</span></td>' +
+                    '<td class="py-2.5 px-2 text-center whitespace-nowrap">' + tagHTML + '</td>' +
+                    '<td class="py-2.5 px-2 text-right whitespace-nowrap">' +
+                        '<button type="button" onclick="openVoucher(\'' + tx.id + '\')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ' + btnClass + '">' + btnLabel + '</button>' +
+                    '</td>' +
+                '</tr>';
+            }).join('');
+        }
+
+        function openVoucher(txId) {
+            const tx = CASES[state.currentCase].transactions.find(function(t) { return t.id === txId; });
+            if (!tx) return;
+
+            if (!state.inspected.has(txId)) {
+                if (!spendBudget(10, '調閱原始憑證 ' + txId)) return;
+                state.inspected.add(txId);
+                renderTable();
+            }
+
+            state.activeVoucherId = txId;
+            document.getElementById('v-id').textContent = '單據編號：' + tx.id;
+            document.getElementById('v-party').textContent = tx.party;
+            document.getElementById('v-date').textContent = tx.date;
+            document.getElementById('v-amount').textContent = '$' + tx.amount.toLocaleString();
+            document.getElementById('v-risk').textContent = tx.risk + '%';
+
+            document.getElementById('v-fields').innerHTML = tx.fields.map(function(f) {
+                return '<div class="flex flex-col sm:flex-row sm:justify-between gap-1 bg-slate-900/70 px-3 py-2 rounded-xl border border-slate-800/80">' +
+                    '<span class="text-slate-400 shrink-0">' + f.k + '</span>' +
+                    '<span class="' + (f.mono ? 'font-mono text-sky-300' : 'text-slate-100') + ' sm:text-right font-medium">' + f.v + '</span>' +
+                '</div>';
+            }).join('');
+
+            openModal('modal-voucher');
+        }
+
+        function tagActiveVoucher(tagType) {
+            if (!state.activeVoucherId) return;
+            if (tagType === null) {
+                delete state.tags[state.activeVoucherId];
+                showToast('已清除 ' + state.activeVoucherId + ' 的標記', 'info');
+            } else {
+                state.tags[state.activeVoucherId] = tagType;
+                showToast(tagType === 'suspect' ? '📌 已將 ' + state.activeVoucherId + ' 標記為可疑（加入證據袋）' : '✅ 已將 ' + state.activeVoucherId + ' 標記為正常（排除誤報）', 'info');
+            }
+            renderTable();
+        }
+
+        // ============================================================
+        // 8. 公司檔案庫（右側滑出抽屜 + Blob 純 HTML/CSS 新分頁）
+        // ============================================================
+        function openArchiveDrawer() {
+            const c = CASES[state.currentCase];
+            document.getElementById('archive-subtitle').textContent = '免費查閱｜' + c.title + ' 專用交叉比對檔案';
+            document.getElementById('archive-content').innerHTML = c.archiveHTML;
+            document.getElementById('drawer-archive').classList.remove('translate-x-full');
+            // 若憑證視窗正開啟中，桌面版自動左移與右側檔案庫雙欄並排對照
+            document.getElementById('modal-voucher').classList.add('lg:pr-[470px]');
+        }
+
+        function closeArchiveDrawer() {
+            document.getElementById('drawer-archive').classList.add('translate-x-full');
+            document.getElementById('modal-voucher').classList.remove('lg:pr-[470px]');
+        }
+
+        function openArchiveInNewTab() {
+            try {
+                const c = CASES[state.currentCase];
+                // 純 HTML + CSS，完全不含任何 script 標籤，避免 HTML parser 截斷
+                const pageHTML = [
+                    '<!DOCTYPE html>',
+                    '<html lang="zh-Hant">',
+                    '<head>',
+                    '<meta charset="UTF-8">',
+                    '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+                    '<title>公司檔案庫｜' + c.title + ' - 銘傳大學會計學系</title>',
+                    '<style>',
+                    'body { margin: 0; padding: 24px; background: #0b1120; color: #f8fafc; font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.6; }',
+                    '.wrap { max-width: 820px; margin: 0 auto; }',
+                    '.header { border-bottom: 1px solid rgba(56,189,248,0.3); padding-bottom: 16px; margin-bottom: 24px; }',
+                    '.badge { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 6px; background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }',
+                    'h1 { margin: 10px 0 6px; font-size: 22px; color: #fff; }',
+                    '.sub { margin: 0; font-size: 13px; color: #34d399; }',
+                    '.space-y-4 > div, .bg-slate-950 { background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 16px; }',
+                    'h4 { margin: 0 0 10px; font-size: 15px; color: #fbbf24; }',
+                    'ul { margin: 0; padding-left: 20px; color: #cbd5e1; font-size: 14px; }',
+                    'li { margin-bottom: 6px; }',
+                    'p { margin: 0; color: #cbd5e1; font-size: 14px; }',
+                    'table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }',
+                    'th, td { padding: 8px 6px; border-bottom: 1px solid #1e293b; text-align: left; }',
+                    'th { color: #94a3b8; }',
+                    '.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }',
+                    '.text-sky-300 { color: #7dd3fc; }',
+                    '.text-amber-300 { color: #fcd34d; }',
+                    '.text-red-400 { color: #f87171; }',
+                    '.text-right { text-align: right; }',
+                    '</style>',
+                    '</head>',
+                    '<body>',
+                    '<div class="wrap">',
+                    '<div class="header">',
+                    '<span class="badge">銘傳大學會計學系｜AI 審計小小偵探</span>',
+                    '<h1>📂 公司檔案庫：' + c.title + '</h1>',
+                    '<p class="sub">獨立對照分頁｜隨時切換回遊戲分頁即可繼續查核，不會影響倒數計時</p>',
+                    '</div>',
+                    '<div class="space-y-4">' + c.archiveHTML + '</div>',
+                    '</div>',
+                    '</body>',
+                    '</html>'
+                ].join('\n');
+
+                const blob = new Blob([pageHTML], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const win = window.open(url, '_blank');
+                if (!win) {
+                    showToast('瀏覽器已阻擋彈出視窗，已為您開啟右側檔案庫抽屜！', 'warn');
+                    openArchiveDrawer();
+                }
+            } catch (err) {
+                openArchiveDrawer();
+            }
+        }
+
+        // ============================================================
+        // 9. AI 審計助理 (預設分析模組 + 自訂提問扣點)
+        // ============================================================
+        function initAICopilot(c) {
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = '';
+            appendChat('ai', '你好，銘傳審計小小偵探！🤖\n我已完成「' + c.title + '」的初篩。請善用下方 **AI 深度分析模組** 或免費的 **「公司檔案庫」**，一起揪出真相吧！');
+
+            document.getElementById('ai-buttons-box').innerHTML = c.aiButtons.map(function(b) {
+                return '<button type="button" onclick="runAIButton(\'' + b.id + '\')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/50 text-xs font-bold text-slate-200 transition-all flex items-center justify-between gap-2">' +
+                    '<span class="truncate"><i class="fa-solid fa-bolt text-amber-400 mr-1.5"></i>' + b.label + '</span>' +
+                    '<span id="aicost-' + b.id + '" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 shrink-0">-' + b.cost + '點</span>' +
+                '</button>';
+            }).join('');
+        }
+
+        function runAIButton(btnId) {
+            const b = CASES[state.currentCase].aiButtons.find(function(x) { return x.id === btnId; });
+            if (!b) return;
+
+            if (!state.usedAI.has(btnId)) {
+                if (!spendBudget(b.cost, 'AI 分析：' + b.label)) return;
+                state.usedAI.add(btnId);
+                const badge = document.getElementById('aicost-' + btnId);
+                if (badge) {
+                    badge.textContent = '已解鎖';
+                    badge.className = 'font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0';
+                }
+            }
+
+            appendChat('user', b.label);
+            simulateAIReply(b.reply);
+        }
+
+        function handleCustomQuestion() {
+            const input = document.getElementById('chat-input');
+            const q = input.value.trim();
+            if (!q) return;
+
+            if (!spendBudget(10, '向 AI 自訂提問')) return;
+            input.value = '';
+            appendChat('user', q);
+
+            let reply = '';
+            if (q.includes('帳號') || q.includes('銀行') || q.includes('林志明')) {
+                reply = '【AI 帳號線索】🔎\n建議立即打開免費的「📂 公司檔案庫」，核對員工薪資帳號名冊，並與採購單上的收款銀行帳號（特別注意尾數 445566）逐字比對！';
+            } else if (q.includes('誤報') || q.includes('大昌') || q.includes('遠東') || q.includes('SYS')) {
+                reply = '【關於 AI 誤報 (False Positive)】🛡️\nAI 常因單筆金額過大、季底大單或深夜排程而給出高風險分數。只要憑證具備「完整高層簽核＋驗收／收款／系統排程佐證」，就應排除誤報！';
+            } else if (q.includes('退貨') || q.includes('塞貨') || q.includes('劉強') || q.includes('密約')) {
+                reply = '【銷售與退貨線索】📉\n請交叉比對 9/30 的銷貨發票與「公司檔案庫」的 10 月第一週退貨總表，並留意憑證中是否出現「暫存廠內」或「補充備忘錄 (Side Letter)」！';
+            } else if (q.includes('班佛') || q.includes('時間') || q.includes('職責分離') || q.includes('盤點')) {
+                reply = '【總帳與班佛定律線索】📊\n自然帳務首位為 8、9 的比例極低；同時請檢查深夜分錄的「製單人與過帳人是否同一人（違反 SoD）」，並對照公司檔案庫的「年度存貨盤點報告」！';
+            } else {
+                reply = '收到您的提問「' + q + '」🤖\n建議您優先查閱免費的 **「📂 公司檔案庫」**，或點擊上方針對本關設計的 **AI 深度分析模組**，能獲得最精準的查核線索喔！';
+            }
+            simulateAIReply(reply);
+        }
+
+        function appendChat(role, text) {
+            const box = document.getElementById('chat-messages');
+            const html = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-amber-300">$1</strong>')
+                .replace(/`(.*?)`/g, '<code class="font-mono bg-slate-950 px-1 py-0.5 rounded text-sky-300">$1</code>')
+                .replace(/\n/g, '<br>');
+
+            const div = document.createElement('div');
+            div.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+            div.innerHTML = role === 'user'
+                ? '<div class="bg-sky-600 text-white px-3 py-2 rounded-2xl rounded-tr-sm max-w-[85%] shadow">' + html + '</div>'
+                : '<div class="bg-slate-800/95 border border-slate-700 text-slate-200 px-3.5 py-2.5 rounded-2xl rounded-tl-sm max-w-[92%] leading-relaxed shadow">' + html + '</div>';
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function simulateAIReply(text) {
+            const box = document.getElementById('chat-messages');
+            const loader = document.createElement('div');
+            loader.className = 'flex justify-start';
+            loader.innerHTML = '<div class="bg-slate-800 border border-sky-500/30 px-4 py-2.5 rounded-2xl flex items-center gap-1.5">' +
+                '<span class="w-1.5 h-1.5 bg-sky-400 rounded-full typing-dot"></span>' +
+                '<span class="w-1.5 h-1.5 bg-sky-400 rounded-full typing-dot"></span>' +
+                '<span class="w-1.5 h-1.5 bg-sky-400 rounded-full typing-dot"></span>' +
+            '</div>';
+            box.appendChild(loader);
+            box.scrollTop = box.scrollHeight;
+
+            setTimeout(function() {
+                loader.remove();
+                appendChat('ai', text);
+            }, 550);
+        }
+
+        // ============================================================
+        // 10. 提交稽核報告與審計師真相解密
+        // ============================================================
+        function openReportModal() {
+            const c = CASES[state.currentCase];
+            document.getElementById('report-case-title').textContent = c.title;
+            document.getElementById('report-quiz-view').classList.remove('hidden');
+            document.getElementById('report-result-view').classList.add('hidden');
+            document.getElementById('quiz-error').classList.add('hidden');
+
+            document.getElementById('quiz-list').innerHTML = c.quiz.map(function(q, idx) {
+                return '<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">' +
+                    '<div class="text-xs sm:text-sm font-bold text-white mb-2.5">' + q.q + '</div>' +
+                    '<div class="space-y-2">' +
+                        q.options.map(function(opt, oIdx) {
+                            return '<label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/70 cursor-pointer text-xs sm:text-sm text-slate-200">' +
+                                '<input type="radio" name="rq_' + idx + '" value="' + oIdx + '" class="accent-amber-500 w-4 h-4">' +
+                                '<span>' + opt + '</span>' +
+                            '</label>';
+                        }).join('') +
+                    '</div>' +
+                '</div>';
+            }).join('');
+
+            openModal('modal-report');
+        }
+
+        function submitCaseReport() {
+            const c = CASES[state.currentCase];
+            let correct = 0;
+            const ansHTML = [];
+
+            for (let i = 0; i < c.quiz.length; i++) {
+                const sel = document.querySelector('input[name="rq_' + i + '"]:checked');
+                if (!sel) {
+                    document.getElementById('quiz-error').classList.remove('hidden');
+                    return;
+                }
+                const ok = parseInt(sel.value, 10) === c.quiz[i].answer;
+                if (ok) correct++;
+                ansHTML.push(
+                    '<div class="flex items-start gap-2">' +
+                        '<span>' + (ok ? '✅' : '❌') + '</span>' +
+                        '<div>' +
+                            '<div class="text-slate-300 font-semibold">' + c.quiz[i].q + '</div>' +
+                            '<div class="' + (ok ? 'text-emerald-400' : 'text-amber-300') + '">正解：' + c.quiz[i].options[c.quiz[i].answer] + '</div>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }
+
+            clearInterval(state.timerInterval);
+
+            const accScore = Math.round((correct / c.quiz.length) * 70);
+            const timeBonus = Math.round((state.timeLeft / 210) * 15);
+            const budgetBonus = Math.round((state.budget / 100) * 15);
+            const total = accScore + timeBonus + budgetBonus;
+
+            state.results[state.currentCase] = { score: total, correct: correct, totalQ: c.quiz.length };
+            document.getElementById('done-' + state.currentCase).classList.remove('hidden');
+
+            const badge = document.getElementById('res-badge');
+            if (correct === c.quiz.length) {
+                badge.textContent = '🏆 破案成功！';
+                badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 mb-2';
+            } else {
+                badge.textContent = '🔍 部分線索遺漏';
+                badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-2';
+            }
+
+            document.getElementById('res-score-detail').textContent = '本關得分：' + total + ' / 100（答對 ' + accScore + ' ＋ 時間獎勵 ' + timeBonus + ' ＋ 預算獎勵 ' + budgetBonus + '）';
+            document.getElementById('res-answers').innerHTML = ansHTML.join('');
+            document.getElementById('res-fraud-exp').textContent = c.explanation.fraud;
+            document.getElementById('res-fp-exp').textContent = c.explanation.fp;
+            document.getElementById('res-edu-exp').textContent = c.explanation.edu;
+
+            const allDone = state.results.case1 && state.results.case2 && state.results.case3;
+            const nextBtn = document.getElementById('btn-next-step');
+            if (allDone) {
+                nextBtn.innerHTML = '<i class="fa-solid fa-award mr-1.5"></i>領取銘傳會計結業證書！';
+            } else if (state.currentCase === 'case1') {
+                nextBtn.textContent = '前往案卷二：季底塞貨疑雲 →';
+            } else if (state.currentCase === 'case2') {
+                nextBtn.textContent = '前往案卷三：深夜的神秘分錄 →';
+            } else {
+                nextBtn.textContent = '查看總成績與結業證書 →';
+            }
+
+            document.getElementById('report-quiz-view').classList.add('hidden');
+            document.getElementById('report-result-view').classList.remove('hidden');
+        }
+
+        function handleNextStep() {
+            closeModal('modal-report');
+            const allDone = state.results.case1 && state.results.case2 && state.results.case3;
+            if (allDone) {
+                openCertificateModal();
+            } else if (state.currentCase === 'case1') {
+                switchCase('case2');
+            } else if (state.currentCase === 'case2') {
+                switchCase('case3');
+            } else {
+                openCertificateModal();
+            }
+        }
+
+        // ============================================================
+        // 11. 銘傳大學會計學系結業證書
+        // ============================================================
+        function openCertificateModal() {
+            const ids = ['case1', 'case2', 'case3'];
+            let sum = 0;
+            let doneCount = 0;
+
+            const recHTML = ids.map(function(id, i) {
+                const r = state.results[id];
+                if (r) {
+                    sum += r.score;
+                    doneCount++;
+                    return '<div class="bg-slate-900 border border-emerald-500/40 rounded-xl p-2.5">' +
+                        '<div class="text-slate-400 text-[10px]">案卷 ' + (i + 1) + '</div>' +
+                        '<div class="font-mono text-base font-black text-emerald-400">' + r.score + ' 分</div>' +
+                        '<div class="text-[10px] text-slate-300">答對 ' + r.correct + '/' + r.totalQ + '</div>' +
+                    '</div>';
+                }
+                return '<div class="bg-slate-900/50 border border-slate-800 rounded-xl p-2.5">' +
+                    '<div class="text-slate-500 text-[10px]">案卷 ' + (i + 1) + '</div>' +
+                    '<div class="font-mono text-sm font-bold text-slate-600 mt-1">尚未結案</div>' +
+                '</div>';
+            }).join('');
+
+            let rank = 'B 級見習稽核員';
+            if (sum >= 240 && doneCount === 3) rank = 'S 級首席 AI 鑑識會計師';
+            else if (sum >= 160) rank = 'A 級金牌審計偵探';
+
+            document.getElementById('cert-rank').textContent = rank;
+            document.getElementById('cert-total-score').textContent = '三關累計總分：' + sum + ' / 300 分（已完成 ' + doneCount + '/3 關）';
+            document.getElementById('cert-records').innerHTML = recHTML;
+
+            openModal('modal-cert');
+        }
+
+        function resetAllGame() {
+            state.results = { case1: null, case2: null, case3: null };
+            closeModal('modal-cert');
+            loadCase('case1', true);
+        }
+
+        // ============================================================
+        // 12. 通用 Modal 與 Toast
+        // ============================================================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.style.display = 'flex';
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            el.style.display = 'none';
+        }
+
+        let toastTimer = null;
+        function showToast(msg, type) {
+            const t = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            if (!t || !icon) return;
+            document.getElementById('toast-msg').textContent = msg;
+
+            if (type === 'danger') icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-red-400"></i>';
+            else if (type === 'warn') icon.innerHTML = '<i class="fa-solid fa-coins text-amber-400"></i>';
+            else icon.innerHTML = '<i class="fa-solid fa-circle-info text-sky-400"></i>';
+
+            t.classList.remove('opacity-0', 'pointer-events-none');
+            t.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                t.classList.remove('opacity-100');
+                t.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

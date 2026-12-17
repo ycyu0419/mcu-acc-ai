@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>銘傳大學會計學系｜發票快手 vs. AI：報稅特攻隊</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #020617;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.08), transparent 28%),
+                radial-gradient(circle at 88% 18%, rgba(244, 63, 94, 0.08), transparent 28%),
+                radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.06), transparent 32%);
+            transition: background-image 0.6s ease, background-color 0.6s ease;
+        }
+
+        /* 階段二：賽博青紫 AI 科技風格 */
+        body.ai-mode {
+            background-color: #050816;
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(6, 182, 212, 0.16), transparent 34%),
+                radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.18), transparent 34%),
+                radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.08), transparent 32%);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+
+        /* 擬真紙本／電子發票質感 */
+        .invoice-paper {
+            background: linear-gradient(180deg, #fffdf7 0%, #f8f5ec 100%);
+            color: #0f172a;
+            box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(148, 163, 184, 0.25);
+            position: relative;
+        }
+
+        /* 發票頂部鋸齒裝飾 */
+        .invoice-paper::before {
+            content: "";
+            position: absolute;
+            top: -6px;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: radial-gradient(circle at 6px 0, transparent 4px, #fffdf7 4.5px) repeat-x;
+            background-size: 12px 6px;
+        }
+
+        /* 卡片飛出與震動動畫 */
+        @keyframes flyLeft {
+            0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateX(-110%) rotate(-12deg); opacity: 0; }
+        }
+        @keyframes flyRight {
+            0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateX(110%) rotate(12deg); opacity: 0; }
+        }
+        @keyframes cardShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px) rotate(-1.5deg); }
+            40% { transform: translateX(10px) rotate(1.5deg); }
+            60% { transform: translateX(-7px) rotate(-1deg); }
+            80% { transform: translateX(7px) rotate(1deg); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.92) translateY(10px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        @keyframes floatScore {
+            0% { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+            20% { transform: translate(-50%, -14px) scale(1.1); opacity: 1; }
+            100% { transform: translate(-50%, -44px) scale(1); opacity: 0; }
+        }
+        @keyframes feedSlideIn {
+            0% { transform: translateY(-10px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .anim-fly-left { animation: flyLeft 0.24s ease-in forwards; }
+        .anim-fly-right { animation: flyRight 0.24s ease-in forwards; }
+        .anim-shake { animation: cardShake 0.34s ease-in-out; }
+        .anim-pop-in { animation: popIn 0.22s ease-out; }
+        .anim-float-score { animation: floatScore 0.75s ease-out forwards; }
+        .anim-feed-in { animation: feedSlideIn 0.25s ease-out; }
+
+        .ai-panel-glow {
+            box-shadow: 0 0 28px rgba(6, 182, 212, 0.16), inset 0 0 18px rgba(139, 92, 246, 0.12);
+        }
+
+        .cert-frame {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.98) 0%, rgba(17, 24, 39, 0.96) 100%);
+            border: 2px solid rgba(34, 211, 238, 0.65);
+            box-shadow: 0 0 45px rgba(34, 211, 238, 0.2), inset 0 0 25px rgba(139, 92, 246, 0.14);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased select-none overflow-x-hidden">
+
+    <!-- 頂部狀態列 -->
+    <header id="top-header" class="sticky top-0 z-30 bg-slate-950/92 backdrop-blur-md border-b border-slate-800 transition-colors duration-500">
+        <div class="max-w-[1360px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- 品牌與階段徽章 -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-violet-500 p-[2px] shrink-0">
+                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-base">
+                        🧾
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/35">
+                            銘傳大學會計學系
+                        </span>
+                        <span id="phase-badge" class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                            🖐️ 階段一：純手動肉眼審查
+                        </span>
+                    </div>
+                    <h1 class="text-xs sm:text-sm font-black text-white tracking-wide mt-0.5">
+                        發票快手 vs. AI：報稅特攻隊
+                        <span class="hidden md:inline font-mono text-xs text-cyan-300 ml-2">本公司統編：88881688</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- 即時數據儀表 -->
+            <div class="flex items-center flex-wrap gap-2">
+                <!-- 90 秒倒數計時器 -->
+                <div id="timer-box" class="bg-slate-900 px-3 py-1.5 rounded-xl border border-cyan-500/40 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <span id="timer-display" class="font-mono text-sm sm:text-base font-black text-cyan-300">01:30</span>
+                </div>
+
+                <!-- 總處理張數 -->
+                <div class="bg-slate-900 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-700 flex items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400">已處理</span>
+                    <span id="stat-processed" class="font-mono text-sm font-black text-white">0</span>
+                    <span class="text-[11px] text-slate-400">張</span>
+                </div>
+
+                <!-- Combo -->
+                <div class="bg-slate-900 px-2.5 sm:px-3 py-1.5 rounded-xl border border-amber-500/35 flex items-center gap-1">
+                    <span class="text-xs">🔥</span>
+                    <span id="stat-combo" class="font-mono text-sm font-black text-amber-300">0</span>
+                    <span class="text-[10px] text-amber-400/80 font-bold">COMBO</span>
+                </div>
+
+                <!-- 準確率 -->
+                <div class="bg-slate-900 px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-500/35 flex items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400 hidden sm:inline">準確率</span>
+                    <span id="stat-accuracy" class="font-mono text-sm font-black text-emerald-300">100%</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主遊戲工作區 -->
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col justify-between gap-3">
+
+        <!-- 快速錯誤解析快閃條（不卡死節奏，1.8秒自動淡出） -->
+        <div class="h-10 flex items-center justify-center relative">
+            <div id="error-banner" class="opacity-0 pointer-events-none transition-all duration-200 px-4 py-1.5 rounded-xl bg-rose-600/95 border border-rose-300/60 text-white text-xs sm:text-sm font-bold shadow-lg shadow-rose-900/50 flex items-center gap-2 max-w-full truncate">
+                <span>⚠️</span>
+                <span id="error-banner-text">--</span>
+            </div>
+        </div>
+
+        <!-- 中央核心舞台：階段一居中；階段二左右雙欄（左側 AI 自動流水線 + 右側人類主戰場） -->
+        <div id="stage-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center flex-1">
+
+            <!-- 階段二專屬：AI 自動預審流水線（階段一隱藏） -->
+            <aside id="ai-feed-panel" class="hidden lg:col-span-4 bg-slate-900/85 border border-cyan-500/40 ai-panel-glow rounded-3xl p-4 flex-col h-[390px] sm:h-[430px] overflow-hidden">
+                <div class="flex items-center justify-between border-b border-cyan-500/25 pb-2.5 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+                        <div>
+                            <h2 class="text-xs sm:text-sm font-black text-cyan-300">🤖 AI OCR 自動預審流水線</h2>
+                            <p class="text-[10px] text-slate-400">光速自動處理 80% 標準常規憑證</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[10px] text-violet-300 font-bold">AI 已自動處理</div>
+                        <div id="ai-auto-count" class="font-mono text-lg font-black text-cyan-300 leading-none">0</div>
+                    </div>
+                </div>
+
+                <!-- 即時滾動流水線 -->
+                <div id="ai-feed-list" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
+                    <!-- JS 每 1.1 秒動態寫入 -->
+                </div>
+            </aside>
+
+            <!-- 中央主審查區 -->
+            <section id="human-stage" class="lg:col-span-12 flex flex-col items-center justify-center w-full max-w-xl mx-auto relative">
+
+                <!-- 浮動加分特效 -->
+                <div id="float-feedback" class="pointer-events-none absolute top-2 left-1/2 z-30 font-mono text-xl font-black opacity-0"></div>
+
+                <!-- 階段二專屬：AI OCR 輔助掃描條（階段一隱藏） -->
+                <div id="ai-assist-bar" class="hidden w-full mb-2.5 bg-gradient-to-r from-cyan-950/90 via-violet-950/90 to-slate-900 border border-cyan-400/50 rounded-2xl p-3 shadow-lg shadow-cyan-500/10">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-[11px] font-black text-cyan-300 flex items-center gap-1.5">
+                            <span>🤖 AI OCR 輔助掃描</span>
+                            <span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-400/40 font-mono text-[10px]">⚠️ 需人工複核</span>
+                        </span>
+                        <span id="ai-confidence" class="font-mono text-[11px] font-bold text-violet-300">AI 信心度：54%</span>
+                    </div>
+                    <p id="ai-hint-text" class="text-xs text-slate-200 leading-snug">--</p>
+                </div>
+
+                <!-- 擬真發票卡片本體 -->
+                <div id="invoice-card" class="invoice-paper w-full rounded-b-2xl rounded-t-sm p-4 sm:p-5 transition-transform">
+                    <!-- 發票抬頭 -->
+                    <div class="flex items-start justify-between border-b-2 border-dashed border-slate-300 pb-2.5 mb-3">
+                        <div>
+                            <span id="inv-type-badge" class="inline-block text-[11px] font-black px-2 py-0.5 rounded bg-slate-900 text-amber-300 tracking-wider">
+                                電子發票證明聯
+                            </span>
+                            <div id="inv-seller" class="text-base sm:text-lg font-black text-slate-900 mt-1">--</div>
+                        </div>
+                        <div class="text-right font-mono text-[11px] text-slate-600">
+                            <div id="inv-no" class="font-bold text-slate-800">AB-12345678</div>
+                            <div id="inv-date">2026-11-15</div>
+                        </div>
+                    </div>
+
+                    <!-- 買受人統編核心檢查區 -->
+                    <div id="inv-taxid-box" class="flex items-center justify-between bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 mb-3">
+                        <span class="text-xs font-bold text-slate-600">買受人統一編號</span>
+                        <span id="inv-buyer-taxid" class="font-mono text-base sm:text-lg font-black tracking-wider text-slate-900">88881688</span>
+                    </div>
+
+                    <!-- 消費品項明細 -->
+                    <div class="mb-3">
+                        <div class="text-[11px] font-bold text-slate-500 mb-1">品項與消費明細</div>
+                        <div id="inv-item" class="text-sm sm:text-base font-black text-slate-900 bg-amber-50/80 border border-amber-200/80 rounded-xl px-3 py-2">
+                            --
+                        </div>
+                    </div>
+
+                    <!-- 金額與 5% 營業稅 -->
+                    <div class="grid grid-cols-3 gap-2 text-center bg-slate-900 text-white rounded-xl p-2.5 mb-3 font-mono">
+                        <div>
+                            <div class="text-[10px] text-slate-400 font-sans">銷售額</div>
+                            <div id="inv-subtotal" class="text-xs sm:text-sm font-bold">$0</div>
+                        </div>
+                        <div class="border-x border-slate-700">
+                            <div class="text-[10px] text-slate-400 font-sans">營業稅 (5%)</div>
+                            <div id="inv-tax" class="text-xs sm:text-sm font-bold text-emerald-300">$0</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-slate-400 font-sans">總計金額</div>
+                            <div id="inv-total" class="text-xs sm:text-sm font-black text-amber-300">$0</div>
+                        </div>
+                    </div>
+
+                    <!-- 員工報帳備註 -->
+                    <div class="flex items-start gap-2 bg-slate-200/70 rounded-xl px-3 py-2 text-xs text-slate-800">
+                        <span class="font-black text-slate-600 shrink-0">📝 員工備註：</span>
+                        <span id="inv-memo" class="font-medium leading-snug">--</span>
+                    </div>
+                </div>
+
+                <!-- 兩顆大型決策按鈕 -->
+                <div class="grid grid-cols-2 gap-3 w-full mt-3.5">
+                    <button type="button" id="btn-reject" onclick="submitDecision(false)" class="py-3.5 sm:py-4 px-3 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 active:scale-95 text-white font-black text-sm sm:text-base shadow-lg shadow-rose-900/40 transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 cursor-pointer">
+                        <span>❌ 不可扣抵／退件</span>
+                        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-black/25">(← / A)</span>
+                    </button>
+                    <button type="button" id="btn-approve" onclick="submitDecision(true)" class="py-3.5 sm:py-4 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-900/40 transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 cursor-pointer">
+                        <span>✅ 可扣抵進項</span>
+                        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-black/15">(→ / D)</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- 底部常駐：稅法速查提示列 -->
+        <footer class="bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-2 text-[11px] sm:text-xs text-slate-300 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <span><strong class="text-cyan-300 font-mono">本公司統編：88881688</strong></span>
+            <span><strong class="text-emerald-400">✅ 可扣抵：</strong>營業用＋有統編＋5%稅發票（進貨、文具、水電、出差高鐵/住宿、貨車）</span>
+            <span><strong class="text-rose-400">❌ 不可扣抵：</strong>無/錯統編、免用發票收據、交際應酬、酬勞員工（尾牙/旅遊/聚餐）、九人座以下小客車、私人消費</span>
+        </footer>
+    </main>
+
+    <!-- Modal 1: 歡迎畫面（Intro Modal） -->
+    <div id="modal-welcome" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-cyan-500/45 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl relative overflow-hidden max-h-[94vh] overflow-y-auto">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-500"></div>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-2xl shrink-0">
+                    🧾
+                </div>
+                <div>
+                    <span class="text-xs font-black text-cyan-400 tracking-wider">銘傳大學會計學系｜AI 成果展互動體驗</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-white">發票快手 vs. AI：報稅特攻隊</h2>
+                </div>
+            </div>
+
+            <div class="bg-slate-950/90 border border-cyan-500/30 rounded-2xl p-3 mb-4 flex items-center justify-between">
+                <span class="text-xs sm:text-sm text-slate-300 font-bold">🏢 銘傳科技股份有限公司｜本公司統一編號</span>
+                <span class="font-mono text-base sm:text-lg font-black text-amber-300 tracking-widest">88881688</span>
+            </div>
+
+            <div class="space-y-2.5 mb-4 text-xs sm:text-sm">
+                <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3">
+                    <div class="font-black text-emerald-300 mb-1">✅ 可扣抵進項稅額（→ / D）</div>
+                    <p class="text-slate-200 leading-relaxed">供本業營業使用 ＋ 有打公司統編 <strong class="font-mono text-amber-300">88881688</strong> ＋ 含 5% 營業稅之發票（如進貨、文具、水電、公務電腦、出差高鐵／住宿、營業用貨車）。</p>
+                </div>
+                <div class="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-3">
+                    <div class="font-black text-rose-300 mb-1">❌ 不可扣抵／退件（← / A）</div>
+                    <p class="text-slate-200 leading-relaxed">沒打統編（或打錯）、免用統一發票收據（無稅額）、交際應酬（請客／送客戶禮盒）、酬勞員工個人（尾牙獎品／旅遊／聚餐）、九人座以下自用小客車、非本業私人消費。</p>
+                </div>
+                <div class="bg-violet-500/10 border border-violet-500/30 rounded-2xl p-3 flex items-start gap-2">
+                    <span class="text-base">⚡</span>
+                    <p class="text-slate-200 leading-relaxed"><strong>90 秒兩階段體感對比：</strong>前 45 秒純手動肉眼審查 → 後 45 秒啟動 <strong>AI OCR 智慧協作</strong>，親身體驗 AI 如何幫會計師翻倍提升效率！</p>
+                </div>
+            </div>
+
+            <button type="button" onclick="startGame()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-violet-500 hover:brightness-110 text-slate-950 font-black text-base shadow-lg shadow-cyan-500/25 transition-all cursor-pointer">
+                🚀 開始 90 秒報稅挑戰
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 2: 中場轉場特效（45秒瞬間觸發） -->
+    <div id="modal-transition" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-cyan-400/70 ai-panel-glow rounded-3xl max-w-lg w-full p-6 text-center shadow-2xl">
+            <div class="text-4xl mb-2 animate-bounce">⚡🤖</div>
+            <span class="inline-block text-xs font-mono font-black px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 mb-2">
+                PHASE 2 UNLOCKED
+            </span>
+            <h2 class="text-2xl font-black text-white mb-2">AI OCR 智慧預審系統啟動！</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                AI 將自動光速審核 <strong class="text-cyan-300">80% 標準常規發票</strong>，僅將<strong class="text-amber-300">「法規模糊／異常風險件」</strong>移交給您做最終專業裁決！
+            </p>
+
+            <!-- 掃描進度條 -->
+            <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-cyan-500/40 mb-4">
+                <div id="trans-bar" class="h-full bg-gradient-to-r from-cyan-400 via-violet-500 to-emerald-400 transition-all duration-[2000ms] ease-linear" style="width: 0%"></div>
+            </div>
+
+            <button type="button" onclick="enterPhaseTwo()" class="px-5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/50 text-xs font-bold transition-all cursor-pointer">
+                立即進入階段二 →
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 3: 結算畫面（人機協作效能報告 + 銘傳大學會計學系證書） -->
+    <div id="modal-result" class="fixed inset-0 z-50 bg-slate-950/94 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="cert-frame rounded-3xl max-w-2xl w-full p-5 sm:p-7 max-h-[94vh] overflow-y-auto">
+            <div class="text-center mb-4">
+                <div class="text-[11px] font-black tracking-[0.2em] text-cyan-400 uppercase">MING CHUAN UNIVERSITY · DEPT. OF ACCOUNTING</div>
+                <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">銘傳大學會計學系《報稅特攻隊》結業報告</h2>
+                <div id="res-rank-badge" class="inline-block mt-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400/20 via-cyan-400/20 to-violet-400/20 border border-amber-400/50 text-amber-300 font-black text-base sm:text-lg">
+                    --
+                </div>
+            </div>
+
+            <!-- 左右雙欄震撼效率對比 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                <!-- 左卡：純手動 -->
+                <div class="bg-slate-950/85 border border-slate-700 rounded-2xl p-4">
+                    <div class="text-xs font-black text-amber-300 mb-2">🖐️ 階段一：純手動審查（45秒）</div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div>
+                            <div class="text-[10px] text-slate-400">處理張數</div>
+                            <div id="res-p1-count" class="font-mono text-lg font-black text-white">0</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-slate-400">平均耗時</div>
+                            <div id="res-p1-avg" class="font-mono text-sm font-bold text-slate-300 mt-1">--</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-slate-400">準確率</div>
+                            <div id="res-p1-acc" class="font-mono text-lg font-black text-emerald-300">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右卡：AI 協作 -->
+                <div class="bg-gradient-to-br from-cyan-950/70 to-violet-950/70 border border-cyan-400/50 rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-black text-cyan-300">🤖 階段二：AI 協作（45秒）</span>
+                        <span id="res-multiplier" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">🚀 效率暴增</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div>
+                            <div class="text-[10px] text-slate-300">總處理張數</div>
+                            <div id="res-p2-total" class="font-mono text-lg font-black text-cyan-300">0</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-slate-300">AI自動 / 人工</div>
+                            <div id="res-p2-split" class="font-mono text-xs font-bold text-violet-200 mt-1.5">0 / 0</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-slate-300">人工裁決準確率</div>
+                            <div id="res-p2-acc" class="font-mono text-lg font-black text-emerald-300">0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 核心 Takeaway 標語 -->
+            <div class="bg-cyan-500/10 border border-cyan-400/35 rounded-2xl p-3 text-center text-xs sm:text-sm text-cyan-100 font-bold mb-4">
+                💡 「AI 幫您扛下 80% 重複性憑證核對，讓會計師專注於 20% 高價值的稅法專業判斷！」
+            </div>
+
+            <!-- 錯題稅法解密折疊區 -->
+            <details id="res-wrong-details" class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5 mb-5" open>
+                <summary class="text-xs sm:text-sm font-black text-rose-300 cursor-pointer flex items-center justify-between">
+                    <span id="res-wrong-title">📑 錯題稅法解密（點擊展開／收合）</span>
+                    <span class="text-[11px] text-slate-400 font-normal">依《營業稅法》第 19 條</span>
+                </summary>
+                <div id="res-wrong-list" class="mt-3 space-y-2 max-h-48 overflow-y-auto pr-1 text-xs">
+                    <!-- JS 動態生成 -->
+                </div>
+            </details>
+
+            <div class="flex justify-center">
+                <button type="button" onclick="restartGame()" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-violet-500 hover:brightness-110 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-all cursor-pointer">
+                    🔄 再挑戰一次
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. 題庫資料（完全符合台灣營業稅法第 19 條）
+        // 本公司統一編號：88881688
+        // ============================================================
+        const COMPANY_TAX_ID = '88881688';
+
+        // 階段一題庫（20 張：標準可扣抵 vs 各類常見不可扣抵陷阱）
+        const PHASE1_POOL = [
+            { type: '電子發票證明聯', no: 'AB-48219031', date: '2026-11-02', seller: '永盛科技材料行', taxId: '88881688', item: '生產線電子晶片原料 1 批', subtotal: 40000, tax: 2000, memo: '本業生產用進貨原料', deductible: true, reason: '供本業使用之進貨發票，有公司統編且含 5% 營業稅，可扣抵。' },
+            { type: '電子發票證明聯', no: 'AB-48219055', date: '2026-11-03', seller: '九乘九文具專家', taxId: '88881688', item: 'A4 影印紙、原子筆、資料夾', subtotal: 2400, tax: 120, memo: '總務部日常辦公耗材', deductible: true, reason: '供本業辦公使用之文具耗材，有統編與 5% 稅額，可扣抵。' },
+            { type: '電子發票證明聯', no: 'CD-11904421', date: '2026-11-04', seller: '台灣電力公司', taxId: '88881688', item: '10 月份總公司營業用電費', subtotal: 18000, tax: 900, memo: '辦公室與機房營業電費', deductible: true, reason: '公司營業場所水電費且載明公司統編，可扣抵進項稅額。' },
+            { type: '三聯式統一發票', no: 'EF-77310028', date: '2026-11-05', seller: '台灣高鐵股份有限公司', taxId: '88881688', item: '台北－左營商務出差車票', subtotal: 2838, tax: 142, memo: '業務部至高雄拜訪客戶出差', deductible: true, reason: '員工因公出差之高鐵車票，屬本業營業費用，可扣抵。' },
+            { type: '電子發票證明聯', no: 'AB-55102938', date: '2026-11-06', seller: '欣欣電腦廣場', taxId: '88881688', item: '工程師公務用筆記型電腦 1 台', subtotal: 32000, tax: 1600, memo: '研發部新進人員公務設備', deductible: true, reason: '供本業使用之公務電腦設備，有統編與 5% 稅額，可扣抵。' },
+            { type: '三聯式統一發票', no: 'GH-33019822', date: '2026-11-07', seller: '中華電信股份有限公司', taxId: '88881688', item: '企業光纖網路與市話月租費', subtotal: 6000, tax: 300, memo: '公司營運專線月租費', deductible: true, reason: '公司營業用電信網路費，有統編與 5% 營業稅，可扣抵。' },
+            { type: '電子發票證明聯', no: 'AB-66120944', date: '2026-11-08', seller: '大安商務旅店', taxId: '88881688', item: '商務客房住宿費 1 晚', subtotal: 3600, tax: 180, memo: '工程師至台中駐點維修出差住宿', deductible: true, reason: '員工因公出差住宿費，有公司統編發票，可扣抵。' },
+            { type: '三聯式統一發票', no: 'JK-99201145', date: '2026-11-09', seller: '中華汽車經銷商', taxId: '88881688', item: '營業用小貨車（載貨專用）1 輛', subtotal: 520000, tax: 26000, memo: '倉儲部日常送貨使用', deductible: true, reason: '營業用「貨車」非自用乘人小汽車，供本業載貨使用，可扣抵！' },
+            { type: '電子發票證明聯', no: 'AB-77213309', date: '2026-11-10', seller: '全家便利商店', taxId: '未填寫', item: '影印費與電池耗材', subtotal: 420, tax: 21, memo: '忘記請店員打公司統編', deductible: false, reason: '未載明本公司統一編號（88881688），依法不可扣抵進項稅額！' },
+            { type: '三聯式統一發票', no: 'LM-22019481', date: '2026-11-11', seller: '君悅海鮮大餐廳', taxId: '88881688', item: '商務宴客桌菜與紅酒', subtotal: 16000, tax: 800, memo: '宴請重要客戶聯絡感情', deductible: false, reason: '交際應酬用之貨物或勞務（營業稅法第19條），不可扣抵！' },
+            { type: '電子發票證明聯', no: 'AB-88102344', date: '2026-11-12', seller: 'SOGO 百貨公司', taxId: '88881688', item: '高級禮盒組 10 盒', subtotal: 12000, tax: 600, memo: '中秋致贈往來客戶公關禮品', deductible: false, reason: '致贈客戶禮品屬「交際應酬」性質，依法不可扣抵進項稅額！' },
+            { type: '電子發票證明聯', no: 'AB-88341209', date: '2026-11-13', seller: '燦坤 3C 賣場', taxId: '88881688', item: '無線藍牙耳機與吹風機 5 組', subtotal: 25000, tax: 1250, memo: '年底尾牙員工摸彩獎品', deductible: false, reason: '尾牙摸彩獎品屬「酬勞員工個人」之貨物，依法不可扣抵！' },
+            { type: '三聯式統一發票', no: 'NP-55012933', date: '2026-11-14', seller: '雄獅旅行社', taxId: '88881688', item: '花蓮三天兩夜團體旅遊', subtotal: 180000, tax: 9000, memo: '年度員工福利旅遊活動', deductible: false, reason: '員工旅遊屬「酬勞員工個人」之勞務，依法不可扣抵！' },
+            { type: '三聯式統一發票', no: 'QR-11229901', date: '2026-11-15', seller: '和泰汽車展示中心', taxId: '88881688', item: '五人座豪華休旅車 1 輛', subtotal: 1600000, tax: 80000, memo: '總經理日常代步公務座車', deductible: false, reason: '九人座以下自用乘人小汽車（營業稅法第19條），依法不可扣抵！' },
+            { type: '免用統一發票收據', no: '收據 #00412', date: '2026-11-16', seller: '阿明鎖印文具行', taxId: '88881688', item: '刻公司章與購買文具', subtotal: 1200, tax: 0, memo: '小規模營業人開立之收據', deductible: false, reason: '「免用統一發票收據」未含 5% 營業稅，無進項稅額可扣抵！' },
+            { type: '電子發票證明聯', no: 'AB-99018821', date: '2026-11-17', seller: '頂級運動精品店', taxId: '88881688', item: '高爾夫球桿全套組', subtotal: 45000, tax: 2250, memo: '董事長週末私人休閒運動用', deductible: false, reason: '非供本業及附屬業務使用之私人消費，依法不可扣抵！' },
+            { type: '電子發票證明聯', no: 'AB-99201134', date: '2026-11-18', seller: '王品牛排餐廳', taxId: '88881688', item: '部門慶功聚餐 12 人份', subtotal: 14400, tax: 720, memo: '專案達標慰勞部門員工聚餐', deductible: false, reason: '慰勞員工聚餐屬「酬勞員工個人」性質，依法不可扣抵！' },
+            { type: '電子發票證明聯', no: 'CD-33410982', date: '2026-11-19', seller: '黑貓宅急便', taxId: '88881688', item: '11 月份商品寄送快遞運費', subtotal: 8600, tax: 430, memo: '寄送產品給客戶之運費', deductible: true, reason: '本業銷售商品產生之運費，有統編與 5% 稅額，可扣抵。' },
+            { type: '電子發票證明聯', no: 'CD-44102911', date: '2026-11-20', seller: '雲端軟體服務公司', taxId: '88881688', item: '企業 ERP 系統年度訂閱費', subtotal: 36000, tax: 1800, memo: '會計與進銷存系統年費', deductible: true, reason: '供本業營運使用之軟體訂閱費，有統編與 5% 稅額，可扣抵。' },
+            { type: '電子發票證明聯', no: 'CD-55209112', date: '2026-11-21', seller: '誠品書店', taxId: '88881699', item: 'AI 程式設計專業技術書', subtotal: 1600, tax: 80, memo: '研發部購買參考書籍', deductible: false, reason: '注意看！買受人統編打錯成 88881699（應為 88881688），不可扣抵！' }
+        ];
+
+        // 階段二題庫（15 張：AI 標記需人工複核的進階模糊件 + 含 3 題 AI 誤判陷阱）
+        const PHASE2_POOL = [
+            {
+                type: '電子發票證明聯', no: 'XY-20918411', date: '2026-11-22', seller: '悟饕池上飯包', taxId: '88881688',
+                item: '會議便當 15 個', subtotal: 1800, tax: 90,
+                memo: '月底結帳全體會計師加班趕工會議誤餐',
+                deductible: true,
+                aiConf: 52,
+                aiHint: '⚠️ AI 偵測到「飯包/便當」關鍵字，疑似交際費或員工聚餐？請人類會計師確認實質用途！',
+                reason: '【AI 誤判陷阱】因公加班或召開業務會議之誤餐便當，屬本業營業費用且有統編發票，可扣抵！'
+            },
+            {
+                type: '三聯式統一發票', no: 'XY-33109482', date: '2026-11-22', seller: '翠嶺高爾夫球俱樂部', taxId: '88881688',
+                item: '果嶺費與球車租用（報帳寫：商務考察費）', subtotal: 22000, tax: 1100,
+                memo: '與潛在客戶打高爾夫球敘洽談合作',
+                deductible: false,
+                aiConf: 61,
+                aiHint: '🤖 AI 掃描品項寫「商務考察費」且統編正確，初步傾向核准，但賣方為高爾夫球場，請人工複核！',
+                reason: '【AI 誤判陷阱】實質課稅原則！雖名義寫商務考察，但實為陪客戶打高爾夫球之交際應酬，不可扣抵！'
+            },
+            {
+                type: '三聯式統一發票', no: 'XY-44102933', date: '2026-11-23', seller: '福特汽車商用車部', taxId: '88881688',
+                item: '雙廂 3.5 噸營業用小貨車 1 輛', subtotal: 880000, tax: 44000,
+                memo: '物流部載運公司機台設備專用',
+                deductible: true,
+                aiConf: 55,
+                aiHint: '⚠️ AI 偵測到「汽車」關鍵字且金額龐大，疑似九人座以下小客車？請確認車型！',
+                reason: '【AI 誤判陷阱】營業稅法只限制「九人座以下自用乘人小汽車」，營業用「貨車」可扣抵進項稅額！'
+            },
+            {
+                type: '電子發票證明聯', no: 'XY-55019284', date: '2026-11-23', seller: '特力屋文具百貨', taxId: '88881689',
+                item: '辦公室 LED 燈管與延長線', subtotal: 3200, tax: 160,
+                memo: '辦公室照明修繕耗材',
+                deductible: false,
+                aiConf: 64,
+                aiHint: '🔍 AI OCR 掃描統編為「88881689」，與本公司統編極度相似（差 1 碼），請肉眼核對！',
+                reason: '買受人統編末碼打錯（88881689 ≠ 88881688），憑證要件不符，必須退件不可扣抵！'
+            },
+            {
+                type: '電子發票證明聯', no: 'XY-66192031', date: '2026-11-24', seller: '伯朗企業咖啡租賃', taxId: '88881688',
+                item: '營業場所全自動咖啡機月租費', subtotal: 4500, tax: 225,
+                memo: '設置於公司會議室供洽公與日常營運使用',
+                deductible: true,
+                aiConf: 58,
+                aiHint: '⚠️ AI 偵測到「咖啡」關鍵字，不確定屬於營業雜費或員工福利，請人類裁決。',
+                reason: '公司營業場所租賃咖啡機供日常營運與洽公使用，非酬勞員工個人之私物，可扣抵！'
+            },
+            {
+                type: '電子發票證明聯', no: 'XY-77120945', date: '2026-11-24', seller: 'WorldGym 健身俱樂部', taxId: '88881688',
+                item: 'VIP 私人教練年度會籍', subtotal: 38000, tax: 1900,
+                memo: '總經理個人健康管理使用',
+                deductible: false,
+                aiConf: 66,
+                aiHint: '⚠️ 統編正確且含 5% 稅額，但賣方為健身房，疑似非本業私人消費，請複核。',
+                reason: '總經理私人健身房會籍非供本業營業使用，屬個人消費，依法不可扣抵！'
+            },
+            {
+                type: '免用統一發票收據', no: '收據 #00891', date: '2026-11-25', seller: '老張影印裝訂行', taxId: '88881688',
+                item: '股東會簡報彩印與膠裝', subtotal: 4800, tax: 0,
+                memo: '確實為公司營業用，且有蓋店章與打統編',
+                deductible: false,
+                aiConf: 59,
+                aiHint: '🔍 統編與營業用途皆正確，但 AI 偵測「營業稅額為 $0（收據）」，請確認能否扣抵營業稅！',
+                reason: '雖然可列報營所稅費用，但「免用統一發票收據」沒有 5% 營業稅，故不可扣抵營業稅進項稅額！'
+            },
+            {
+                type: '捐款收據', no: '善字 #99210', date: '2026-11-25', seller: '台灣兒童公益基金會', taxId: '88881688',
+                item: '企業 ESG 愛心公益捐款', subtotal: 50000, tax: 0,
+                memo: '響應社會公益捐贈善款',
+                deductible: false,
+                aiConf: 62,
+                aiHint: '🔍 偵測到「公益捐款」且稅額為 $0，請確認是否屬於營業稅可扣抵進項。',
+                reason: '公益捐款非屬營業稅課稅範圍且無進項稅額（僅供營所稅列舉扣除），不可扣抵營業稅！'
+            },
+            {
+                type: '電子發票證明聯', no: 'XY-88201944', date: '2026-11-26', seller: '漢來大飯店', taxId: '88881688',
+                item: '商務標準房住宿 2 晚', subtotal: 9600, tax: 480,
+                memo: '業務員赴高雄參加國際半導體展差旅住宿',
+                deductible: true,
+                aiConf: 57,
+                aiHint: '⚠️ 賣方為星級大飯店，AI 無法分辨是「員工旅遊」還是「公務出差」，請檢視備註！',
+                reason: '檢視備註確認為「業務員參展出差住宿」，供本業使用且有統編發票，可扣抵！'
+            },
+            {
+                type: '三聯式統一發票', no: 'XY-99102833', date: '2026-11-26', seller: '微風精品百貨', taxId: '88881688',
+                item: '頂級名牌領帶與香水禮盒', subtotal: 18500, tax: 925,
+                memo: '春節拜訪大客戶董事長贈禮',
+                deductible: false,
+                aiConf: 63,
+                aiHint: '⚠️ 偵測到「贈禮/客戶」關鍵字，疑似交際應酬支出，請人類會計師確認。',
+                reason: '送給客戶的禮盒屬於「交際應酬」用貨物，依營業稅法第 19 條不可扣抵！'
+            },
+            {
+                type: '三聯式統一發票', no: 'ZA-10293844', date: '2026-11-27', seller: '賓士授權經銷商', taxId: '88881688',
+                item: '七人座商務休旅車（自用乘人小汽車）', subtotal: 2400000, tax: 120000,
+                memo: '接送國外貴賓與主管公務使用',
+                deductible: false,
+                aiConf: 51,
+                aiHint: '⚠️ 雖然備註寫公務接送，但車型為「七人座自用乘人小汽車」，請依稅法裁決！',
+                reason: '九人座以下自用乘人小汽車，無論是否載明公務使用，依營業稅法第 19 條一律不可扣抵！'
+            },
+            {
+                type: '電子發票證明聯', no: 'ZA-20394855', date: '2026-11-27', seller: '新光三越禮券中心', taxId: '88881688',
+                item: '百貨禮品組（員工生日禮）', subtotal: 15000, tax: 750,
+                memo: '發放 11 月份壽星員工個人生日禮物',
+                deductible: false,
+                aiConf: 60,
+                aiHint: '⚠️ 偵測到「員工生日禮」，疑似屬酬勞員工個人之貨物，請複核。',
+                reason: '發放給員工個人的生日禮物屬「酬勞員工個人」性質，依法不可扣抵！'
+            },
+            {
+                type: '電子發票證明聯', no: 'ZA-30495866', date: '2026-11-28', seller: '台北世貿展覽館', taxId: '88881688',
+                item: 'AI 科技展攤位租金與裝潢費', subtotal: 120000, tax: 6000,
+                memo: '公司對外參展推廣新產品',
+                deductible: true,
+                aiConf: 67,
+                aiHint: '🔍 金額較大（$126,000），統編正確且為推廣業務參展，請人工最終核准。',
+                reason: '參展攤位租金與裝潢屬本業廣告行銷推廣費用，有統編與 5% 營業稅，可扣抵！'
+            },
+            {
+                type: '電子發票證明聯', no: 'ZA-40596877', date: '2026-11-28', seller: '安永聯合會計師事務所', taxId: '88881688',
+                item: '財報簽證與稅務顧問費', subtotal: 80000, tax: 4000,
+                memo: '年度財務報表查核簽證勞務費',
+                deductible: true,
+                aiConf: 68,
+                aiHint: '🔍 專業勞務費金額較高，統編與稅額正確，請確認是否為本業必要支出。',
+                reason: '公司委任會計師簽證屬本業營業必要勞務支出，有統編與 5% 稅額，可扣抵！'
+            },
+            {
+                type: '電子發票證明聯', no: 'ZA-50697888', date: '2026-11-29', seller: '全聯福利中心', taxId: '未填寫',
+                item: '辦公室衛生紙與洗手乳', subtotal: 1100, tax: 55,
+                memo: '茶水間與洗手間清潔用品，但忘了打統編',
+                deductible: false,
+                aiConf: 54,
+                aiHint: '🔍 品項雖為公司日常耗材，但 AI OCR 未掃描到買受人統編，請確認是否退件！',
+                reason: '即使為本業清潔用品，未載明本公司統編（88881688）即不可扣抵，必須退件！'
+            }
+        ];
+
+        // 階段二：AI 自動預審流水線範本（每 1.1 秒自動光速處理）
+        const AI_AUTO_TEMPLATES = [
+            { ok: true, text: '🤖 AI 自動核准：影印紙耗材 $2,100（統編 88881688 正確）' },
+            { ok: false, text: '🤖 AI 自動退件：缺統編超商發票 $350（要件不符）' },
+            { ok: true, text: '🤖 AI 自動核准：中華電信營業電話費 $4,200（5% 稅額相符）' },
+            { ok: true, text: '🤖 AI 自動核准：台電營業用電費 $15,800（本業支出）' },
+            { ok: false, text: '🤖 AI 自動退件：免用統一發票收據 $900（無進項稅額）' },
+            { ok: true, text: '🤖 AI 自動核准：進貨電子零件 $68,000（三聯式發票核對無誤）' },
+            { ok: false, text: '🤖 AI 自動退件：統編錯誤 88881600（自動標記退回）' },
+            { ok: true, text: '🤖 AI 自動核准：黑貓宅急便貨運費 $3,400（統編正確）' },
+            { ok: true, text: '🤖 AI 自動核准：雲端伺服器月租 $12,600（標準營業費用）' },
+            { ok: false, text: '🤖 AI 自動退件：缺統編停車費發票 $180（自動退件）' },
+            { ok: true, text: '🤖 AI 自動核准：公務碳粉匣採購 $5,250（5% 稅額相符）' },
+            { ok: true, text: '🤖 AI 自動核准：高鐵商務出差票 $2,980（統編 88881688 正確）' }
+        ];
+
+        // ============================================================
+        // 2. 遊戲狀態與計時器管理（確保絕不重複加速）
+        // ============================================================
+        const state = {
+            running: false,
+            paused: false,
+            phase: 1, // 1: 純手動, 2: AI 協作
+            timeLeft: 90,
+            combo: 0,
+            maxCombo: 0,
+            score: 0,
+            p1: { total: 0, correct: 0 },
+            p2: { humanTotal: 0, humanCorrect: 0, aiAuto: 0 },
+            wrongLogs: [],
+            queue1: [],
+            queue2: [],
+            currentInvoice: null,
+            isAnimating: false,
+            timers: {
+                countdown: null,
+                aiFeed: null,
+                transition: null,
+                errorBanner: null,
+                cardNext: null
+            }
+        };
+
+        function clearAllTimers() {
+            clearInterval(state.timers.countdown);
+            clearInterval(state.timers.aiFeed);
+            clearTimeout(state.timers.transition);
+            clearTimeout(state.timers.errorBanner);
+            clearTimeout(state.timers.cardNext);
+            state.timers.countdown = null;
+            state.timers.aiFeed = null;
+            state.timers.transition = null;
+            state.timers.errorBanner = null;
+            state.timers.cardNext = null;
+        }
+
+        function shuffle(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = copy[i];
+                copy[i] = copy[j];
+                copy[j] = tmp;
+            }
+            return copy;
+        }
+
+        // ============================================================
+        // 3. 遊戲啟動與階段切換
+        // ============================================================
+        function startGame() {
+            clearAllTimers();
+            closeModal('modal-welcome');
+            closeModal('modal-transition');
+            closeModal('modal-result');
+
+            document.body.classList.remove('ai-mode');
+            document.getElementById('ai-feed-panel').classList.add('hidden');
+            document.getElementById('ai-feed-panel').classList.remove('flex');
+            document.getElementById('ai-assist-bar').classList.add('hidden');
+            document.getElementById('human-stage').className = 'lg:col-span-12 flex flex-col items-center justify-center w-full max-w-xl mx-auto relative';
+
+            state.running = true;
+            state.paused = false;
+            state.phase = 1;
+            state.timeLeft = 90;
+            state.combo = 0;
+            state.maxCombo = 0;
+            state.score = 0;
+            state.p1 = { total: 0, correct: 0 };
+            state.p2 = { humanTotal: 0, humanCorrect: 0, aiAuto: 0 };
+            state.wrongLogs = [];
+            state.queue1 = shuffle(PHASE1_POOL);
+            state.queue2 = shuffle(PHASE2_POOL);
+            state.isAnimating = false;
+
+            document.getElementById('ai-feed-list').innerHTML = '';
+            document.getElementById('ai-auto-count').textContent = '0';
+
+            const badge = document.getElementById('phase-badge');
+            badge.textContent = '🖐️ 階段一：純手動肉眼審查';
+            badge.className = 'text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40';
+
+            updateHUD();
+            loadNextInvoice();
+            startCountdown();
+        }
+
+        function startCountdown() {
+            clearInterval(state.timers.countdown);
+            state.timers.countdown = setInterval(function() {
+                if (!state.running || state.paused) return;
+
+                if (state.timeLeft > 0) {
+                    state.timeLeft--;
+                    updateTimerUI();
+
+                    // 剩餘 45 秒瞬間觸發中場轉場
+                    if (state.timeLeft === 45 && state.phase === 1) {
+                        triggerPhaseTransition();
+                    } else if (state.timeLeft === 0) {
+                        endGame();
+                    }
+                }
+            }, 1000);
+        }
+
+        function triggerPhaseTransition() {
+            state.paused = true;
+            const bar = document.getElementById('trans-bar');
+            bar.style.transition = 'none';
+            bar.style.width = '0%';
+            openModal('modal-transition');
+
+            // 啟動進度條動畫
+            setTimeout(function() {
+                bar.style.transition = 'width 2s linear';
+                bar.style.width = '100%';
+            }, 40);
+
+            clearTimeout(state.timers.transition);
+            state.timers.transition = setTimeout(function() {
+                enterPhaseTwo();
+            }, 2200);
+        }
+
+        function enterPhaseTwo() {
+            if (state.phase === 2 && !state.paused) return;
+            clearTimeout(state.timers.transition);
+            closeModal('modal-transition');
+
+            state.phase = 2;
+            state.paused = false;
+
+            // 切換為賽博青紫科技介面
+            document.body.classList.add('ai-mode');
+            const badge = document.getElementById('phase-badge');
+            badge.textContent = '🤖 階段二：AI OCR 人機協作模式';
+            badge.className = 'text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded bg-cyan-500/25 text-cyan-200 border border-cyan-400/50';
+
+            const feedPanel = document.getElementById('ai-feed-panel');
+            feedPanel.classList.remove('hidden');
+            feedPanel.classList.add('flex');
+            document.getElementById('ai-assist-bar').classList.remove('hidden');
+            document.getElementById('human-stage').className = 'lg:col-span-8 flex flex-col items-center justify-center w-full max-w-xl mx-auto relative';
+
+            loadNextInvoice();
+            startAIAutoFeed();
+        }
+
+        function startAIAutoFeed() {
+            clearInterval(state.timers.aiFeed);
+            let idx = 0;
+
+            function pushOne() {
+                if (!state.running || state.paused || state.phase !== 2) return;
+                const item = AI_AUTO_TEMPLATES[idx % AI_AUTO_TEMPLATES.length];
+                idx++;
+                state.p2.aiAuto++;
+                document.getElementById('ai-auto-count').textContent = state.p2.aiAuto;
+                updateHUD();
+
+                const list = document.getElementById('ai-feed-list');
+                const row = document.createElement('div');
+                row.className = 'anim-feed-in px-2.5 py-2 rounded-xl border text-[11px] leading-snug ' +
+                    (item.ok
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                        : 'bg-rose-500/10 border-rose-500/30 text-rose-200');
+                row.textContent = item.text;
+                list.insertBefore(row, list.firstChild);
+
+                // 保持最多顯示 14 筆避免 DOM 過長
+                while (list.children.length > 14) {
+                    list.removeChild(list.lastChild);
+                }
+            }
+
+            pushOne();
+            state.timers.aiFeed = setInterval(pushOne, 1100);
+        }
+
+        // ============================================================
+        // 4. 載入發票與玩家決策
+        // ============================================================
+        function loadNextInvoice() {
+            let inv;
+            if (state.phase === 1) {
+                if (state.queue1.length === 0) state.queue1 = shuffle(PHASE1_POOL);
+                inv = state.queue1.pop();
+            } else {
+                if (state.queue2.length === 0) state.queue2 = shuffle(PHASE2_POOL);
+                inv = state.queue2.pop();
+            }
+            state.currentInvoice = inv;
+
+            const card = document.getElementById('invoice-card');
+            card.classList.remove('anim-fly-left', 'anim-fly-right', 'anim-shake', 'anim-pop-in');
+            void card.offsetWidth;
+            card.classList.add('anim-pop-in');
+
+            document.getElementById('inv-type-badge').textContent = inv.type;
+            document.getElementById('inv-seller').textContent = inv.seller;
+            document.getElementById('inv-no').textContent = inv.no;
+            document.getElementById('inv-date').textContent = inv.date;
+
+            const taxIdEl = document.getElementById('inv-buyer-taxid');
+            const taxIdBox = document.getElementById('inv-taxid-box');
+            taxIdEl.textContent = inv.taxId;
+
+            // 階段二 AI OCR 自動反白提示統編異常
+            if (state.phase === 2 && inv.taxId !== COMPANY_TAX_ID) {
+                taxIdBox.className = 'flex items-center justify-between bg-rose-100 border-2 border-rose-400 rounded-xl px-3 py-2 mb-3';
+                taxIdEl.className = 'font-mono text-base sm:text-lg font-black tracking-wider text-rose-700';
+            } else {
+                taxIdBox.className = 'flex items-center justify-between bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 mb-3';
+                taxIdEl.className = 'font-mono text-base sm:text-lg font-black tracking-wider text-slate-900';
+            }
+
+            document.getElementById('inv-item').textContent = inv.item;
+            document.getElementById('inv-subtotal').textContent = '$' + inv.subtotal.toLocaleString();
+            document.getElementById('inv-tax').textContent = inv.tax > 0 ? ('$' + inv.tax.toLocaleString()) : '$0 (免稅/收據)';
+            document.getElementById('inv-tax').className = inv.tax > 0 ? 'text-xs sm:text-sm font-bold text-emerald-300' : 'text-xs sm:text-sm font-bold text-rose-400';
+            document.getElementById('inv-total').textContent = '$' + (inv.subtotal + inv.tax).toLocaleString();
+            document.getElementById('inv-memo').textContent = inv.memo;
+
+            if (state.phase === 2) {
+                document.getElementById('ai-confidence').textContent = 'AI 信心度：' + (inv.aiConf || 55) + '%';
+                document.getElementById('ai-hint-text').textContent = inv.aiHint || '請人工複核本張發票是否符合營業稅法第 19 條。';
+            }
+        }
+
+        function submitDecision(userChoice) {
+            if (!state.running || state.paused || state.isAnimating || !state.currentInvoice) return;
+            state.isAnimating = true;
+
+            const inv = state.currentInvoice;
+            const isCorrect = (userChoice === inv.deductible);
+
+            if (state.phase === 1) {
+                state.p1.total++;
+                if (isCorrect) state.p1.correct++;
+            } else {
+                state.p2.humanTotal++;
+                if (isCorrect) state.p2.humanCorrect++;
+            }
+
+            const card = document.getElementById('invoice-card');
+            if (isCorrect) {
+                state.combo++;
+                if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+                const gain = 100 + (state.combo >= 3 ? 20 : 0);
+                state.score += gain;
+                showFloatScore('+' + gain + (state.combo >= 3 ? ' 🔥x' + state.combo : ''), true);
+                card.classList.add(userChoice ? 'anim-fly-right' : 'anim-fly-left');
+            } else {
+                state.combo = 0;
+                state.wrongLogs.push({
+                    seller: inv.seller,
+                    item: inv.item,
+                    taxId: inv.taxId,
+                    userChoice: userChoice,
+                    correctChoice: inv.deductible,
+                    reason: inv.reason
+                });
+                showFloatScore('MISS ❌', false);
+                showErrorBanner(inv.reason);
+                card.classList.add('anim-shake');
+            }
+
+            updateHUD();
+
+            clearTimeout(state.timers.cardNext);
+            state.timers.cardNext = setTimeout(function() {
+                state.isAnimating = false;
+                if (state.running && !state.paused) {
+                    loadNextInvoice();
+                }
+            }, isCorrect ? 230 : 340);
+        }
+
+        // ============================================================
+        // 5. HUD、視覺回饋與鍵盤快捷鍵
+        // ============================================================
+        function updateTimerUI() {
+            const m = String(Math.floor(state.timeLeft / 60)).padStart(2, '0');
+            const s = String(state.timeLeft % 60).padStart(2, '0');
+            const el = document.getElementById('timer-display');
+            el.textContent = m + ':' + s;
+
+            if (state.timeLeft <= 15) {
+                el.className = 'font-mono text-sm sm:text-base font-black text-rose-400 animate-pulse';
+            } else if (state.phase === 2) {
+                el.className = 'font-mono text-sm sm:text-base font-black text-violet-300';
+            } else {
+                el.className = 'font-mono text-sm sm:text-base font-black text-cyan-300';
+            }
+        }
+
+        function updateHUD() {
+            const totalHandled = state.p1.total + state.p2.humanTotal + state.p2.aiAuto;
+            const humanTotal = state.p1.total + state.p2.humanTotal;
+            const humanCorrect = state.p1.correct + state.p2.humanCorrect;
+            const acc = humanTotal === 0 ? 100 : Math.round((humanCorrect / humanTotal) * 100);
+
+            document.getElementById('stat-processed').textContent = totalHandled;
+            document.getElementById('stat-combo').textContent = state.combo;
+            document.getElementById('stat-accuracy').textContent = acc + '%';
+            updateTimerUI();
+        }
+
+        function showFloatScore(text, isGood) {
+            const el = document.getElementById('float-feedback');
+            el.textContent = text;
+            el.className = 'pointer-events-none absolute top-2 left-1/2 z-30 font-mono text-xl font-black anim-float-score ' +
+                (isGood ? 'text-emerald-400' : 'text-rose-400');
+            void el.offsetWidth;
+        }
+
+        function showErrorBanner(text) {
+            const banner = document.getElementById('error-banner');
+            document.getElementById('error-banner-text').textContent = text;
+            banner.classList.remove('opacity-0');
+            banner.classList.add('opacity-100');
+
+            clearTimeout(state.timers.errorBanner);
+            state.timers.errorBanner = setTimeout(function() {
+                banner.classList.remove('opacity-100');
+                banner.classList.add('opacity-0');
+            }, 1800);
+        }
+
+        // 鍵盤左右鍵與 A / D 支援
+        document.addEventListener('keydown', function(e) {
+            if (!state.running || state.paused) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                e.preventDefault();
+                submitDecision(false);
+            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                e.preventDefault();
+                submitDecision(true);
+            }
+        });
+
+        // ============================================================
+        // 6. 結算畫面與重新開始
+        // ============================================================
+        function endGame() {
+            state.running = false;
+            clearAllTimers();
+
+            const p1Count = state.p1.total;
+            const p1Acc = p1Count === 0 ? 0 : Math.round((state.p1.correct / p1Count) * 100);
+            const p1Avg = p1Count === 0 ? '--' : (45 / p1Count).toFixed(1) + '秒/張';
+
+            const p2Human = state.p2.humanTotal;
+            const p2Ai = state.p2.aiAuto;
+            const p2Total = p2Human + p2Ai;
+            const p2Acc = p2Human === 0 ? 100 : Math.round((state.p2.humanCorrect / p2Human) * 100);
+
+            const mult = p1Count > 0 ? (p2Total / p1Count).toFixed(1) : p2Total.toFixed(1);
+
+            const allHuman = p1Count + p2Human;
+            const allCorrect = state.p1.correct + state.p2.humanCorrect;
+            const overallAcc = allHuman === 0 ? 0 : Math.round((allCorrect / allHuman) * 100);
+
+            let rank = '🌱 潛力稅務實習生';
+            if (overallAcc >= 90 && allHuman >= 16) rank = '🏆 傳奇稅務指揮官';
+            else if (overallAcc >= 80 && allHuman >= 10) rank = '💎 AI 協作王牌會計師';
+            else if (overallAcc >= 65) rank = '⚡ 敏捷審核特攻員';
+
+            document.getElementById('res-rank-badge').textContent = rank + '（總分 ' + state.score + '）';
+            document.getElementById('res-p1-count').textContent = p1Count + ' 張';
+            document.getElementById('res-p1-avg').textContent = p1Avg;
+            document.getElementById('res-p1-acc').textContent = p1Acc + '%';
+
+            document.getElementById('res-p2-total').textContent = p2Total + ' 張';
+            document.getElementById('res-p2-split').textContent = p2Ai + ' / ' + p2Human;
+            document.getElementById('res-p2-acc').textContent = p2Acc + '%';
+            document.getElementById('res-multiplier').textContent = '🚀 效率暴增 ' + mult + ' 倍！';
+
+            const wrongList = document.getElementById('res-wrong-list');
+            const wrongTitle = document.getElementById('res-wrong-title');
+
+            if (state.wrongLogs.length === 0) {
+                wrongTitle.textContent = '🎉 完美零失誤！國稅局都想挖角您！';
+                wrongList.innerHTML = '<div class="text-emerald-300 text-center py-3 font-bold">您在 90 秒高壓挑戰中全數答對，展現了頂尖的台灣營業稅專業判斷力！</div>';
+            } else {
+                wrongTitle.textContent = '📑 錯題稅法解密（共 ' + state.wrongLogs.length + ' 題，點擊展開／收合）';
+                wrongList.innerHTML = state.wrongLogs.map(function(w) {
+                    return '<div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5">' +
+                        '<div class="flex flex-wrap items-center justify-between gap-1 mb-1">' +
+                            '<span class="font-bold text-white">' + w.seller + ' — ' + w.item + '</span>' +
+                            '<span class="font-mono text-[10px] text-slate-400">統編：' + w.taxId + '</span>' +
+                        '</div>' +
+                        '<div class="text-[11px] mb-1">' +
+                            '<span class="text-rose-400">您的選擇：' + (w.userChoice ? '可扣抵' : '不可扣抵') + '</span>' +
+                            ' ｜ <span class="text-emerald-400 font-bold">正解：' + (w.correctChoice ? '✅ 可扣抵' : '❌ 不可扣抵') + '</span>' +
+                        '</div>' +
+                        '<div class="text-slate-300 leading-relaxed">' + w.reason + '</div>' +
+                    '</div>';
+                }).join('');
+            }
+
+            openModal('modal-result');
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.style.display = 'flex';
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            el.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

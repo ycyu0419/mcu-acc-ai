@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>銘傳大學會計學系｜創投排雷手：財報照妖鏡</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #070b14;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(6, 182, 212, 0.11), transparent 30%),
+                radial-gradient(circle at 88% 15%, rgba(168, 85, 247, 0.10), transparent 28%),
+                radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.06), transparent 32%);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #070b14; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        .terminal-card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+        }
+
+        .ai-glow-border {
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            box-shadow: 0 0 24px rgba(168, 85, 247, 0.12), inset 0 0 16px rgba(6, 182, 212, 0.06);
+        }
+
+        @keyframes pulseRed {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.8); border-color: rgba(244, 63, 94, 0.95); }
+            50% { box-shadow: 0 0 16px 4px rgba(244, 63, 94, 0.45); border-color: rgba(253, 164, 175, 1); }
+        }
+        .timer-danger {
+            animation: pulseRed 1s infinite;
+        }
+
+        .lock-overlay {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 27, 75, 0.88) 100%);
+            backdrop-filter: blur(6px);
+        }
+
+        .cert-frame {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.98) 0%, rgba(17, 24, 39, 0.96) 100%);
+            border: 2px solid rgba(6, 182, 212, 0.65);
+            box-shadow: 0 0 45px rgba(6, 182, 212, 0.2), inset 0 0 25px rgba(168, 85, 247, 0.12);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- 頂部 FinTech 導覽列 -->
+    <header class="sticky top-0 z-30 bg-slate-950/92 backdrop-blur-md border-b border-cyan-500/25 shadow-xl">
+        <div class="max-w-[1520px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- 品牌識別 -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-purple-500 to-emerald-400 p-[2px] shadow-lg shadow-cyan-500/20 shrink-0">
+                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-cyan-300 text-lg">
+                        <i class="fa-solid fa-radar"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[11px] font-black px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 tracking-wider">
+                            銘傳大學會計學系｜AI 財務分析體驗站
+                        </span>
+                    </div>
+                    <h1 class="text-sm sm:text-base font-black text-white tracking-wide mt-0.5">
+                        創投排雷手：<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-purple-400">財報照妖鏡</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- 即時狀態儀表列 -->
+            <div class="flex items-center flex-wrap gap-2 sm:gap-2.5">
+                <!-- 審查進度 -->
+                <div class="bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-700/90 flex items-center gap-2">
+                    <span class="text-[11px] text-slate-400">審查進度</span>
+                    <span id="progress-text" class="font-mono text-xs sm:text-sm font-black text-purple-300">1 / 5</span>
+                </div>
+
+                <!-- 創投資金池 -->
+                <div class="bg-slate-900 px-3 py-1.5 rounded-xl border border-emerald-500/35 flex items-center gap-2" title="初始資金 10,000 萬，每次投資投入 2,000 萬">
+                    <i class="fa-solid fa-vault text-emerald-400 text-xs sm:text-sm"></i>
+                    <span class="text-[11px] text-slate-400 hidden md:inline">預估總資產</span>
+                    <span id="assets-text" class="font-mono text-xs sm:text-sm font-black text-emerald-300">10,000 萬</span>
+                </div>
+
+                <!-- DD 盡職調查點數 -->
+                <div class="bg-slate-900 px-3 py-1.5 rounded-xl border border-purple-500/35 flex items-center gap-2" title="每次解鎖 AI 透視模組消耗 10 點">
+                    <i class="fa-solid fa-microchip text-purple-400 text-xs sm:text-sm"></i>
+                    <span class="text-[11px] text-slate-400 hidden md:inline">DD 點數</span>
+                    <div class="w-14 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-700 hidden sm:block">
+                        <div id="dd-bar" class="h-full bg-gradient-to-r from-purple-500 to-cyan-400 transition-all duration-300" style="width: 100%"></div>
+                    </div>
+                    <span id="dd-text" class="font-mono text-xs sm:text-sm font-black text-cyan-300">100</span>
+                </div>
+
+                <!-- 倒數計時器 -->
+                <div id="timer-box" class="bg-slate-900 px-3 py-1.5 rounded-xl border border-cyan-500/40 flex items-center gap-1.5 transition-all">
+                    <i id="timer-icon" class="fa-regular fa-clock text-cyan-400 text-sm"></i>
+                    <span id="timer-display" class="font-mono text-sm font-black text-cyan-300">04:00</span>
+                </div>
+
+                <!-- 規則按鈕 -->
+                <button type="button" onclick="openModal('modal-welcome')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition-all" title="查看遊戲規則">
+                    <i class="fa-solid fa-circle-info text-cyan-400"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主工作區 -->
+    <main class="flex-1 max-w-[1520px] w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
+
+        <!-- 上方：企業創投簡報卡（免費基礎資訊 + 投資決策按鈕） -->
+        <section class="terminal-card rounded-3xl p-4 sm:p-5 border-l-4 border-l-cyan-400 relative overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                <!-- 企業基本資訊與 CEO 宣言 -->
+                <div class="lg:col-span-8 space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="comp-index-badge" class="text-[11px] font-mono font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/40">
+                            CASE #01
+                        </span>
+                        <span id="comp-industry" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                            生技醫療
+                        </span>
+                        <span class="text-[11px] text-slate-400 font-mono">
+                            本輪募資需求：<strong class="text-amber-300">2,000 萬元</strong>
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-baseline gap-2.5">
+                        <h2 id="comp-name" class="text-xl sm:text-2xl font-black text-white tracking-wide">--</h2>
+                        <span id="comp-en" class="font-mono text-xs sm:text-sm text-slate-400">--</span>
+                    </div>
+
+                    <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3 text-xs sm:text-sm text-slate-200 leading-relaxed flex items-start gap-2.5">
+                        <i class="fa-solid fa-quote-left text-cyan-400/70 text-base mt-0.5 shrink-0"></i>
+                        <div>
+                            <span class="text-[11px] font-bold text-cyan-300 block mb-0.5">CEO 募資宣言：</span>
+                            <p id="comp-pitch">--</p>
+                        </div>
+                    </div>
+
+                    <!-- 表面亮眼頭條財務數字 -->
+                    <div id="comp-headlines" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+                        <!-- JS 動態生成 -->
+                    </div>
+                </div>
+
+                <!-- 右側：創投決策終端操作台 -->
+                <div class="lg:col-span-4 bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3 h-full">
+                    <div>
+                        <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5 mb-1">
+                            <i class="fa-solid fa-scale-balanced text-amber-400"></i>
+                            <span>合夥人投資決策</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            建議先在下方消耗 <span class="text-purple-300 font-mono font-bold">DD 點數</span> 啟動 AI 財報照妖鏡與附註查核，再做出最終投資判定！
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                        <button type="button" onclick="makeDecision('invest')" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-sack-dollar text-lg"></i>
+                            <span>💰 投資 2,000 萬</span>
+                        </button>
+                        <button type="button" onclick="makeDecision('reject')" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-black text-sm sm:text-base shadow-lg shadow-rose-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-ban text-lg"></i>
+                            <span>🚫 拒絕投資（排雷）</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 下方：三大 AI 透視與查核模組（12 欄網格） -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+
+            <!-- 模組 1 (左側 7 欄)：AI 財報五維透視鏡 -->
+            <div class="lg:col-span-7 terminal-card ai-glow-border rounded-3xl p-4 sm:p-5 relative overflow-hidden flex flex-col min-h-[420px]">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
+                            <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-black text-white">🔍 AI 財報五維透視鏡</h3>
+                            <p class="text-[11px] text-slate-400">五維度健康雷達 × 近三年淨利與營業現金流對比</p>
+                        </div>
+                    </div>
+                    <span id="badge-mod-fin" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/40">
+                        未解鎖 (-10 DD)
+                    </span>
+                </div>
+
+                <!-- 解鎖後內容 -->
+                <div id="content-mod-fin" class="flex-1 flex flex-col gap-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1">
+                        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3 flex flex-col">
+                            <div class="text-[11px] font-bold text-cyan-300 mb-1.5 text-center">AI 財報五維度評分 (0~100)</div>
+                            <div class="relative flex-1 min-h-[210px]">
+                                <canvas id="radarCanvas"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3 flex flex-col">
+                            <div class="text-[11px] font-bold text-purple-300 mb-1.5 text-center">近三年：帳面淨利 vs. 營業現金流 (億)</div>
+                            <div class="relative flex-1 min-h-[210px]">
+                                <canvas id="cashflowCanvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- AI 關鍵財務比率異常標註 -->
+                    <div class="bg-slate-950/85 border border-cyan-500/25 rounded-2xl p-3">
+                        <div class="text-[11px] font-bold text-cyan-300 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+                            <span>AI 偵測關鍵財務比率指標：</span>
+                        </div>
+                        <div id="fin-ratios-box" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                            <!-- JS 動態填入 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 未解鎖遮罩 -->
+                <div id="lock-mod-fin" class="lock-overlay absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 text-2xl mb-3 shadow-lg shadow-cyan-500/20">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <h4 class="text-base sm:text-lg font-black text-white mb-1">啟動 AI 財報五維透視鏡</h4>
+                    <p class="text-xs text-slate-300 max-w-sm mb-4 leading-relaxed">
+                        瞬間將枯燥財報轉化為五維度雷達圖、三年淨利與營業現金流對比，並標記異常財務比率。
+                    </p>
+                    <button type="button" onclick="unlockModule('fin')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-500 hover:from-cyan-400 hover:to-purple-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-cyan-500/25 transition-all cursor-pointer">
+                        <i class="fa-solid fa-bolt mr-1.5"></i>消耗 10 點 DD 解鎖透視
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右側 5 欄：模組 2（AI 輿情雷達）+ 模組 3（會計師附註） -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+
+                <!-- 模組 2：AI 輿情與新聞雷達 -->
+                <div class="terminal-card rounded-3xl p-4 sm:p-5 relative overflow-hidden flex-1 min-h-[210px] flex flex-col">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center">
+                                <i class="fa-solid fa-newspaper"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-black text-white">📰 AI 輿情與新聞雷達 (NLP)</h3>
+                                <p class="text-[11px] text-slate-400">全網新聞情緒分數與社群關鍵字掃描</p>
+                            </div>
+                        </div>
+                        <span id="badge-mod-news" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/40">
+                            未解鎖 (-10 DD)
+                        </span>
+                    </div>
+
+                    <div id="content-mod-news" class="space-y-3 flex-1">
+                        <!-- 情緒分數儀表條 -->
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+                            <div class="flex items-center justify-between text-xs mb-1.5">
+                                <span class="text-slate-400 font-bold">AI 輿情情緒分數</span>
+                                <span id="news-score-label" class="font-mono font-black text-sm">--</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                                <div id="news-score-bar" class="h-full transition-all duration-500 rounded-full" style="width: 50%"></div>
+                            </div>
+                            <div id="news-tags" class="flex flex-wrap gap-1.5 mt-2.5"></div>
+                        </div>
+                        <!-- 3 則新聞摘要 -->
+                        <div id="news-list" class="space-y-1.5 text-xs"></div>
+                    </div>
+
+                    <div id="lock-mod-news" class="lock-overlay absolute inset-0 z-10 flex flex-col items-center justify-center p-5 text-center">
+                        <div class="w-11 h-11 rounded-2xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-purple-300 text-xl mb-2">
+                            <i class="fa-solid fa-satellite-dish"></i>
+                        </div>
+                        <h4 class="text-sm sm:text-base font-black text-white mb-1">啟動 AI 輿情與新聞雷達</h4>
+                        <p class="text-[11px] text-slate-300 max-w-xs mb-3">
+                            運用 NLP 抓取市場新聞情緒分數與關鍵字（提醒：市場情緒有時會過度反應）。
+                        </p>
+                        <button type="button" onclick="unlockModule('news')" class="px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-black text-xs shadow-lg shadow-purple-500/25 transition-all cursor-pointer">
+                            <i class="fa-solid fa-bolt mr-1"></i>消耗 10 點 DD 解鎖
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 模組 3：會計師附註與查核線索 -->
+                <div class="terminal-card rounded-3xl p-4 sm:p-5 relative overflow-hidden flex-1 min-h-[195px] flex flex-col">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center">
+                                <i class="fa-solid fa-file-signature"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-black text-white">📑 會計師附註與查核線索</h3>
+                                <p class="text-[11px] text-slate-400">財報附註揭露、關係人交易與查核意見</p>
+                            </div>
+                        </div>
+                        <span id="badge-mod-audit" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/40">
+                            未解鎖 (-10 DD)
+                        </span>
+                    </div>
+
+                    <div id="content-mod-audit" class="space-y-2.5 text-xs flex-1">
+                        <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+                            <span class="text-slate-400">會計師查核意見</span>
+                            <span id="audit-opinion" class="font-bold px-2 py-0.5 rounded text-[11px]">--</span>
+                        </div>
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 leading-relaxed text-slate-200">
+                            <div class="text-[11px] font-bold text-amber-300 mb-1">重要附註揭露摘要：</div>
+                            <p id="audit-notes">--</p>
+                        </div>
+                    </div>
+
+                    <div id="lock-mod-audit" class="lock-overlay absolute inset-0 z-10 flex flex-col items-center justify-center p-5 text-center">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 text-xl mb-2">
+                            <i class="fa-solid fa-stamp"></i>
+                        </div>
+                        <h4 class="text-sm sm:text-base font-black text-white mb-1">調閱會計師附註與查核報告</h4>
+                        <p class="text-[11px] text-slate-300 max-w-xs mb-3">
+                            魔鬼藏在財報附註裡！檢視關係人交易、折舊政策與會計師查核意見。
+                        </p>
+                        <button type="button" onclick="unlockModule('audit')" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/25 transition-all cursor-pointer">
+                            <i class="fa-solid fa-bolt mr-1"></i>消耗 10 點 DD 解鎖
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast 通知 -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-slate-900 border border-cyan-400/60 text-white text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 max-w-[92vw]">
+        <span id="toast-icon"><i class="fa-solid fa-circle-info text-cyan-400"></i></span>
+        <span id="toast-msg">--</span>
+    </div>
+
+    <!-- Modal 1: 歡迎與規則說明 -->
+    <div id="modal-welcome" class="fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-cyan-500/45 rounded-3xl max-w-xl w-full p-6 shadow-2xl relative overflow-hidden max-h-[92vh] overflow-y-auto">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-cyan-400 via-purple-500 to-emerald-400"></div>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 text-2xl shrink-0">
+                    <i class="fa-solid fa-radar"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-black text-cyan-400 tracking-wider">銘傳大學會計學系｜AI 成果展特別企劃</span>
+                    <h2 class="text-xl font-black text-white">創投排雷手：財報照妖鏡</h2>
+                </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                歡迎加入創投決策委員會！你手握 <strong class="text-emerald-300 font-mono">1 億元（10,000 萬）</strong> 資金，將依序審查 <strong class="text-white">5 家急需募資的企業</strong>。每家都有華麗的 CEO 簡報，但其中暗藏 <strong class="text-rose-400">3 家財務地雷</strong> 與 <strong class="text-emerald-400">2 家翻倍潛力股</strong>！
+            </p>
+
+            <div class="space-y-2.5 mb-5 text-xs sm:text-sm">
+                <div class="flex items-start gap-2.5 bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                    <i class="fa-solid fa-microchip text-purple-400 mt-0.5 text-base"></i>
+                    <div><strong class="text-white">AI 盡職調查（100 點 DD）：</strong>每次開啟「財報五維透視鏡」、「AI 輿情雷達」或「會計師附註」消耗 <span class="font-mono text-cyan-300 font-bold">10 點</span>，請精準分配點數！</div>
+                </div>
+                <div class="flex items-start gap-2.5 bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                    <i class="fa-solid fa-shield-halved text-amber-400 mt-0.5 text-base"></i>
+                    <div><strong class="text-white">小心 AI 輿情誤報：</strong>市場新聞常過度解讀短期獲利下滑！唯有結合 <strong class="text-cyan-300">會計財報專業（現金流與附註）</strong>，才能抓出被錯殺的隱形冠軍。</div>
+                </div>
+                <div class="flex items-start gap-2.5 bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                    <i class="fa-regular fa-clock text-rose-400 mt-0.5 text-base"></i>
+                    <div><strong class="text-white">限時 4 分鐘決策：</strong>每家可選擇「💰 投資 2,000 萬」或「🚫 拒絕投資」，挑戰最高總資產與華爾街傳奇稱號！</div>
+                </div>
+            </div>
+
+            <button type="button" onclick="startGame()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 via-purple-500 to-emerald-500 hover:brightness-110 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-cyan-500/25 transition-all cursor-pointer">
+                <i class="fa-solid fa-play mr-1.5"></i>開始計時，審查第 1 家企業！
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 2: 1 年後市場揭曉與會計師解析 -->
+    <div id="modal-reveal" class="fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-600 rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="text-center mb-4">
+                <span id="rev-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-black tracking-wider mb-2">--</span>
+                <h3 id="rev-title" class="text-xl sm:text-2xl font-black text-white">--</h3>
+                <p id="rev-pnl" class="font-mono text-base sm:text-lg font-black mt-1">--</p>
+            </div>
+
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 mb-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">1 年後真實市場結局</div>
+                <p id="rev-outcome">--</p>
+            </div>
+
+            <div class="space-y-3 mb-5 text-xs sm:text-sm">
+                <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-2xl p-3.5">
+                    <div class="font-bold text-cyan-300 mb-1"><i class="fa-solid fa-user-tie mr-1.5"></i>會計師視角解析</div>
+                    <p id="rev-acc-exp" class="text-slate-200 leading-relaxed">--</p>
+                </div>
+                <div class="bg-purple-500/10 border border-purple-500/30 rounded-2xl p-3.5">
+                    <div class="font-bold text-purple-300 mb-1"><i class="fa-solid fa-robot mr-1.5"></i>AI 協作重點</div>
+                    <p id="rev-ai-exp" class="text-slate-200 leading-relaxed">--</p>
+                </div>
+            </div>
+
+            <button type="button" id="btn-next-company" onclick="nextCompany()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-all cursor-pointer">
+                審查下一家企業 →
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 3: 銘傳大學會計學系｜最終投資績效報告 -->
+    <div id="modal-final" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="cert-frame rounded-3xl max-w-2xl w-full p-5 sm:p-7 relative overflow-hidden max-h-[94vh] overflow-y-auto">
+            <div class="text-center mb-5">
+                <div class="text-xs font-black tracking-[0.2em] text-cyan-400 uppercase mb-1">MING CHUAN UNIVERSITY · DEPT. OF ACCOUNTING</div>
+                <h2 class="text-xl sm:text-2xl font-black text-white">銘傳大學會計學系｜創投排雷手結業報告</h2>
+                <div id="final-rank" class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-cyan-300 to-emerald-300 mt-2">
+                    --
+                </div>
+            </div>
+
+            <!-- 核心績效 4 格卡片 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5 text-center">
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+                    <div class="text-[11px] text-slate-400">最終總資產</div>
+                    <div id="final-assets" class="font-mono text-base sm:text-lg font-black text-emerald-300 mt-0.5">--</div>
+                </div>
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+                    <div class="text-[11px] text-slate-400">總報酬率 (ROI)</div>
+                    <div id="final-roi" class="font-mono text-base sm:text-lg font-black text-cyan-300 mt-0.5">--</div>
+                </div>
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+                    <div class="text-[11px] text-slate-400">排雷與選股勝率</div>
+                    <div id="final-winrate" class="font-mono text-base sm:text-lg font-black text-amber-300 mt-0.5">--</div>
+                </div>
+                <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+                    <div class="text-[11px] text-slate-400">剩餘時間 / DD點</div>
+                    <div id="final-left" class="font-mono text-sm sm:text-base font-black text-purple-300 mt-1">--</div>
+                </div>
+            </div>
+
+            <!-- 5 家公司決策回顧表 -->
+            <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3.5 mb-5 overflow-x-auto">
+                <div class="text-xs font-bold text-slate-300 mb-2">📊 5 家企業投資決策回顧表</div>
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-slate-400">
+                            <th class="py-2 px-1.5">企業名稱</th>
+                            <th class="py-2 px-1.5 text-center">真實體質</th>
+                            <th class="py-2 px-1.5 text-center">你的決策</th>
+                            <th class="py-2 px-1.5 text-right">損益結果</th>
+                        </tr>
+                    </thead>
+                    <tbody id="final-table-body" class="divide-y divide-slate-800/70">
+                        <!-- JS 動態生成 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="text-[11px] text-slate-400 text-center mb-5 leading-relaxed">
+                在 AI 時代，會計系不再只是記帳，而是運用 <strong class="text-cyan-300">AI 大數據 × 財報分析專業</strong> 幫企業與投資人避開地雷、發掘價值！歡迎加入銘傳大學會計學系！
+            </p>
+
+            <div class="flex justify-center">
+                <button type="button" onclick="restartGame()" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 via-purple-500 to-emerald-500 hover:brightness-110 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-all cursor-pointer">
+                    <i class="fa-solid fa-rotate-right mr-1.5"></i>🔄 重新挑戰
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. 5 家企業完整劇本資料庫
+        // ============================================================
+        const COMPANIES = [
+            {
+                id: 1,
+                name: '星辰生醫科技',
+                en: 'StarBio Tech',
+                industry: '生技醫療',
+                isGem: false, // 地雷
+                returnRate: -0.80, // -80% (-1,600 萬)
+                pitch: '「我們的新藥通路今年全面大爆發！年營收飆升 145%，帳面淨利創下 4.2 億歷史新高！現在進場就是搶佔下一個生技股王！」',
+                headlines: [
+                    { label: '年營收成長率', value: '+145%', color: 'text-emerald-400' },
+                    { label: '年度帳面淨利', value: '4.2 億元', color: 'text-cyan-300' },
+                    { label: 'CEO 預估估值', value: '50 億元', color: 'text-amber-300' }
+                ],
+                radar: [92, 15, 45, 28, 95], // 獲利、現金流、償債、營運、成長
+                years: ['2024', '2025', '2026'],
+                netIncome: [1.2, 2.5, 4.2],
+                opCashflow: [-0.8, -1.9, -3.6],
+                ratios: [
+                    { k: '應收帳款週轉天數', v: '42天 → 178天', warn: true },
+                    { k: '營業現金流 / 淨利', v: '-85.7% (嚴重背離)', warn: true },
+                    { k: '帳面毛利率', v: '68.5%', warn: false }
+                ],
+                newsScore: 48,
+                newsLabel: '48 分（市場看法分歧）',
+                newsTags: ['#新藥題材', '#海外經銷商', '#供應商催款'],
+                newsItems: [
+                    '【財經快訊】星辰生醫公布亮眼財報，新設海外經銷商包辦全年六成出貨量。',
+                    '【產業耳語】上游原料供應商傳出多次向星辰生醫催討貨款，付款週期拉長。',
+                    '【論壇熱議】股民討論：「淨利這麼高，為什麼公司還在急著對外募資？」'
+                ],
+                auditOpinion: '無保留意見（強調事項段）',
+                auditOpinionStyle: 'bg-amber-500/20 text-amber-300 border border-amber-400/40',
+                auditNotes: '財報附註揭露：超過 65% 的應收帳款高度集中於單一剛成立半年的海外關係企業，且截至查核日止仍尚未收回任何現金。',
+                outcome: '投資後 8 個月，海外關係企業人去樓空，星辰生醫因虛增營收與資金鏈斷裂爆發「黑字倒閉」，股價暴跌 80%！',
+                accExp: '標準的「黑字倒閉／疑似塞貨」地雷！帳面淨利連年創高，但營業現金流連三年大幅為負，加上應收帳款天數暴增至 178 天且集中於新設關係人，代表賺的都是「收不回來的紙上富貴」。',
+                aiExp: 'AI 財報五維透視鏡能一眼揭露「獲利 92 分 vs. 現金流 15 分」的極端背離，幫助投資人不被華麗的營收成長率蒙蔽。'
+            },
+            {
+                id: 2,
+                name: '綠能智造工業',
+                en: 'EcoSmart Mfg',
+                industry: '綠能自動化',
+                isGem: true, // 績優股（AI 輿情誤報的隱形冠軍）
+                returnRate: 1.50, // +150% (+3,000 萬)
+                pitch: '「今年我們全力投入智慧工廠與低碳自動化產線升級，短期帳面淨利雖小幅衰退 15%，但這是為了迎接未來五年爆發性訂單的關鍵佈局。」',
+                headlines: [
+                    { label: '年營收成長率', value: '+18%', color: 'text-emerald-400' },
+                    { label: '年度帳面淨利', value: '-15% (衰退)', color: 'text-rose-400' },
+                    { label: '負債比率', value: '32% (穩健)', color: 'text-cyan-300' }
+                ],
+                radar: [72, 94, 90, 88, 78],
+                years: ['2024', '2025', '2026'],
+                netIncome: [1.5, 1.7, 1.45],
+                opCashflow: [2.1, 2.8, 3.5],
+                ratios: [
+                    { k: '營業現金流趨勢', v: '2.1億 → 3.5億 (強勁)', warn: false },
+                    { k: '毛利率變化', v: '逆勢提升 +4.5%', warn: false },
+                    { k: '負債比率', v: '32% (財務極安全)', warn: false }
+                ],
+                newsScore: 42,
+                newsLabel: '42 分（偏空警示 ⚠️）',
+                newsTags: ['#淨利衰退15%', '#擴廠折舊', '#法人保守'],
+                newsItems: [
+                    '【聳動標題】綠能智造淨利衰退 15%，部分法人擔憂大舉擴廠拖累短期獲利！',
+                    '【市場情緒】社群散戶看到淨利負成長紛紛拋售，市場情緒陷入低迷。',
+                    '【產業報導】歐美大廠加速碳關稅佈局，低碳自動化產線詢問度大增。'
+                ],
+                auditOpinion: '無保留意見（標準乾淨）',
+                auditOpinionStyle: 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40',
+                auditNotes: '財報附註說明：本期帳面淨利下滑主因為新購自動化設備採「加速折舊」與一次性研發費用投入（非現金流出）；本業接單能見度已直達明年 Q4。',
+                outcome: '1 年後智慧工廠正式量產，歐美大單湧入加上毛利率大躍進，綠能智造股價狂飆 +150%，成為年度最大黑馬！',
+                accExp: '這是一家被市場錯殺的「隱形冠軍」！折舊費用不會造成現金流出，因此營業現金流高達 3.5 億且遠超淨利，毛利率還逆勢提升 4.5%，基本面極度強悍。',
+                aiExp: '本關刻意設計了「AI 輿情誤報（42 分偏空）」！NLP 模型常被聳動新聞標題誤導，唯有懂會計財報的人類分析師，才能看穿折舊與現金流的真相。'
+            },
+            {
+                id: 3,
+                name: '極光雲端電商',
+                en: 'Aurora Cloud',
+                industry: '跨境電商',
+                isGem: false, // 地雷
+                returnRate: -0.90, // -90% (-1,800 萬)
+                pitch: '「我們的 GMV 平台交易額突破 50 億、會員數暴增 200%！只要再注入一筆資金打響品牌，我們就是下一個亞洲電商獨角獸！」',
+                headlines: [
+                    { label: 'GMV 交易額', value: '突破 50 億', color: 'text-emerald-400' },
+                    { label: '會員數成長', value: '+200%', color: 'text-cyan-300' },
+                    { label: '流動比率', value: '0.72 (偏低)', color: 'text-rose-400' }
+                ],
+                radar: [30, 25, 18, 22, 88],
+                years: ['2024', '2025', '2026'],
+                netIncome: [0.2, -0.5, -1.8],
+                opCashflow: [-0.4, -1.2, -2.5],
+                ratios: [
+                    { k: '流動比率', v: '0.72 (< 1 償債拉警報)', warn: true },
+                    { k: '存貨週轉天數', v: '35天 → 145天 (滯銷)', warn: true },
+                    { k: '利息吃掉營業利益', v: '高達 90%', warn: true }
+                ],
+                newsScore: 35,
+                newsLabel: '35 分（高度警戒 🚨）',
+                newsTags: ['#財務長閃辭', '#庫存大打折', '#高槓桿'],
+                newsItems: [
+                    '【重大訊息】極光雲端財務長於上月突然宣布「因個人因素」閃辭。',
+                    '【消費觀察】主打商品過季堆積倉庫，近期在各大通路流血下殺 3 折出清。',
+                    '【金融圈消息】多家銀行對極光雲端的短期授信額度轉趨保守。'
+                ],
+                auditOpinion: '保留意見（存貨評價異常）',
+                auditOpinionStyle: 'bg-rose-500/20 text-rose-300 border border-rose-400/40',
+                auditNotes: '財報附註揭露：短期借款高達 12 億元將於半年內到期，帳上現金嚴重不足；且滯銷存貨未足額提列跌價損失，存在高度流動性危機。',
+                outcome: '半年後 12 億元短期借款到期無法償還，極光雲端宣告債務違約並聲請重整，投資人慘賠 90%！',
+                accExp: '典型的「高槓桿＋存貨滯銷」地雷！GMV 交易額不等於獲利，流動比率低於 1（0.72）且存貨天數暴增至 145 天，加上財務長閃辭，是極度危險的破產前兆。',
+                aiExp: 'AI 結合財報償債指標（18 分）與輿情關鍵字（財務長閃辭、流血出清），能即時發出高度違約預警。'
+            },
+            {
+                id: 4,
+                name: '微光半導體材料',
+                en: 'Lumina Semi',
+                industry: '半導體供應鏈',
+                isGem: true, // 績優股
+                returnRate: 1.00, // +100% (+2,000 萬)
+                pitch: '「我們專注於高純度特用化學品研發，已取得多項專利並通過一線晶圓廠認證。我們不畫大餅，只用穩健的現金流與 ROE 說話。」',
+                headlines: [
+                    { label: '年營收成長率', value: '+28%', color: 'text-emerald-400' },
+                    { label: '年度帳面淨利', value: '+31%', color: 'text-emerald-300' },
+                    { label: '股東權益報酬率 ROE', value: '22.0%', color: 'text-cyan-300' }
+                ],
+                radar: [88, 90, 86, 85, 82],
+                years: ['2024', '2025', '2026'],
+                netIncome: [1.8, 2.3, 3.0],
+                opCashflow: [2.0, 2.5, 3.3],
+                ratios: [
+                    { k: 'ROE 股東權益報酬率', v: '22.0% (優異)', warn: false },
+                    { k: '現金流 / 淨利比', v: '110% (紮實含金量)', warn: false },
+                    { k: '前五大客戶佔比', v: '分散度佳 (無單一依賴)', warn: false }
+                ],
+                newsScore: 84,
+                newsLabel: '84 分（正向穩健 ✨）',
+                newsTags: ['#先進製程供應鏈', '#連續五年配息', '#專利護城河'],
+                newsItems: [
+                    '【科技頭條】微光半導體材料成功打入台系晶圓代工大廠先進製程供應鏈。',
+                    '【財經專欄】連續五年穩定配發現金股利，被法人評為半導體隱形現金牛。',
+                    '【ESG 評鑑】化學品回收再製技術獲國際大廠肯定，通過綠色供應鏈稽核。'
+                ],
+                auditOpinion: '無保留意見（標準乾淨）',
+                auditOpinionStyle: 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40',
+                auditNotes: '財報附註確認：客戶群涵蓋多家國際一線半導體廠，分散度佳、無任何異常關係人交易，財務結構極為健康。',
+                outcome: '1 年後微光半導體材料順利掛牌上市，受惠先進製程需求爆發，股價直接翻倍，大賺 +100%！',
+                accExp: '完美的「穩健現金牛」！淨利與營業現金流同步階梯式成長，ROE 高達 22%，且無異常關係人交易，是標準的優質價值成長股。',
+                aiExp: 'AI 五維度雷達圖呈現飽滿均衡的「五邊形戰士」，搭配正向輿情與乾淨的會計師報告，交叉驗證出極高的投資勝率。'
+            },
+            {
+                id: 5,
+                name: '奇蹟元宇宙餐飲',
+                en: 'Miracle MetaFood',
+                industry: '連鎖餐飲科技',
+                isGem: false, // 地雷
+                returnRate: -0.95, // -95% (-1,900 萬)
+                pitch: '「一年狂展 80 家門市、營收暴衝 310%！我們結合 AI 點餐與元宇宙會員卡，即將顛覆整個餐飲產業，這輪不投絕對後悔！」',
+                headlines: [
+                    { label: '年營收成長率', value: '+310%', color: 'text-emerald-400' },
+                    { label: '年度展店數', value: '80 家門市', color: 'text-cyan-300' },
+                    { label: '商譽佔總資產', value: '48% (極高)', color: 'text-rose-400' }
+                ],
+                radar: [45, 12, 20, 35, 96],
+                years: ['2024', '2025', '2026'],
+                netIncome: [0.1, 0.4, 0.8],
+                opCashflow: [-0.9, -2.1, -4.5],
+                ratios: [
+                    { k: '現金流來源', v: '全靠借錢與增資支撐', warn: true },
+                    { k: '商譽佔總資產比', v: '48% (灌水風險高)', warn: true },
+                    { k: '營業現金流', v: '-4.5 億 (嚴重失血)', warn: true }
+                ],
+                newsScore: 55,
+                newsLabel: '55 分（正負極端兩極）',
+                newsTags: ['#網紅業配', '#加盟主爆料', '#拖欠貨款'],
+                newsItems: [
+                    '【社群洗版】多位知名網紅同步開箱奇蹟元宇宙餐飲，網路聲量衝上熱搜。',
+                    '【獨家爆料】多家加盟主聯名控訴總部拖欠食材貨款與行銷分潤。',
+                    '【財經評論】一年花大錢併購小品牌導致商譽暴增，實際門市翻桌率卻不如預期。'
+                ],
+                auditOpinion: '繼續經營能力重大不確定性',
+                auditOpinionStyle: 'bg-rose-500/20 text-rose-300 border border-rose-400/40',
+                auditNotes: '財報附註重大警示：資產負債表出現鉅額「其他應收款—關係人」（資金流向董事長私人投資公司），會計師出具「繼續經營能力存在重大不確定性」段落！',
+                outcome: '募資結束僅 4 個月，董事長被爆捲款潛逃海外，加盟體系瞬間崩盤倒閉，投資血本無歸（虧損 -95%）！',
+                accExp: '極度惡劣的「關係人掏空＋借新還舊」騙局！營業現金流連年大失血，帳上現金全靠籌資現金流撐場面，更出現「其他應收款—關係人」與會計師繼續經營能力警語。',
+                aiExp: '面對鋪天蓋地的網紅業配（輿情分數被拉高到 55 分），AI 財報透視鏡與會計師附註聯手拆穿了「成長 96 分、現金流 12 分」的龐氏假象。'
+            }
+        ];
+
+        // ============================================================
+        // 2. 遊戲全域狀態
+        // ============================================================
+        const INVEST_AMOUNT = 2000; // 每次投資 2,000 萬
+        const INITIAL_ASSETS = 10000; // 初始 10,000 萬 (1 億)
+        const TOTAL_TIME = 240; // 4 分 00 秒
+
+        const state = {
+            currentIndex: 0,
+            assets: INITIAL_ASSETS,
+            ddPoints: 100,
+            timeLeft: TOTAL_TIME,
+            timerInterval: null,
+            gameStarted: false,
+            gameEnded: false,
+            unlocked: { fin: false, news: false, audit: false },
+            history: [], // { company, decision, pnl, isCorrect }
+            radarChart: null,
+            cashflowChart: null
+        };
+
+        // ============================================================
+        // 3. 初始化與計時器
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCompany(0);
+            updateTopBar();
+        });
+
+        function startGame() {
+            closeModal('modal-welcome');
+            if (!state.gameStarted) {
+                state.gameStarted = true;
+                startTimer();
+                showToast('計時開始！善用 DD 點數啟動 AI 財報照妖鏡，避開地雷股！', 'info');
+            }
+        }
+
+        function startTimer() {
+            clearInterval(state.timerInterval);
+            updateTimerUI();
+            state.timerInterval = setInterval(function() {
+                if (state.gameEnded) {
+                    clearInterval(state.timerInterval);
+                    return;
+                }
+                if (state.timeLeft > 0) {
+                    state.timeLeft--;
+                    updateTimerUI();
+                    if (state.timeLeft === 0) {
+                        clearInterval(state.timerInterval);
+                        showToast('⏰ 時間到！正在為您結算最終創投績效報告...', 'danger');
+                        setTimeout(function() {
+                            finishGame();
+                        }, 1000);
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const m = String(Math.floor(state.timeLeft / 60)).padStart(2, '0');
+            const s = String(state.timeLeft % 60).padStart(2, '0');
+            const display = document.getElementById('timer-display');
+            const box = document.getElementById('timer-box');
+            const icon = document.getElementById('timer-icon');
+            if (!display || !box || !icon) return;
+
+            display.textContent = m + ':' + s;
+            box.classList.remove('timer-danger', 'border-cyan-500/40', 'border-amber-400', 'border-rose-500');
+
+            if (state.timeLeft <= 30) {
+                box.classList.add('timer-danger', 'border-rose-500');
+                display.className = 'font-mono text-sm font-black text-rose-400';
+                icon.className = 'fa-regular fa-clock text-rose-400 text-sm';
+            } else if (state.timeLeft <= 60) {
+                box.classList.add('border-amber-400');
+                display.className = 'font-mono text-sm font-black text-amber-300';
+                icon.className = 'fa-regular fa-clock text-amber-300 text-sm';
+            } else {
+                box.classList.add('border-cyan-500/40');
+                display.className = 'font-mono text-sm font-black text-cyan-300';
+                icon.className = 'fa-regular fa-clock text-cyan-400 text-sm';
+            }
+        }
+
+        function updateTopBar() {
+            const prog = Math.min(state.currentIndex + 1, COMPANIES.length);
+            document.getElementById('progress-text').textContent = prog + ' / ' + COMPANIES.length;
+            document.getElementById('assets-text').textContent = state.assets.toLocaleString() + ' 萬';
+            document.getElementById('dd-text').textContent = state.ddPoints;
+            document.getElementById('dd-bar').style.width = state.ddPoints + '%';
+        }
+
+        // ============================================================
+        // 4. 渲染當前企業卡片與重置解鎖狀態
+        // ============================================================
+        function renderCompany(idx) {
+            const comp = COMPANIES[idx];
+            state.unlocked = { fin: false, news: false, audit: false };
+
+            // 安全銷毀舊圖表
+            destroyCharts();
+
+            // 基礎資訊
+            document.getElementById('comp-index-badge').textContent = 'CASE #0' + comp.id;
+            document.getElementById('comp-industry').textContent = comp.industry;
+            document.getElementById('comp-name').textContent = comp.name;
+            document.getElementById('comp-en').textContent = comp.en;
+            document.getElementById('comp-pitch').textContent = comp.pitch;
+
+            document.getElementById('comp-headlines').innerHTML = comp.headlines.map(function(h) {
+                return '<div class="bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2">' +
+                    '<div class="text-[11px] text-slate-400">' + h.label + '</div>' +
+                    '<div class="font-mono text-sm sm:text-base font-black ' + h.color + ' mt-0.5">' + h.value + '</div>' +
+                '</div>';
+            }).join('');
+
+            // 重置三大模組為鎖定狀態
+            ['fin', 'news', 'audit'].forEach(function(m) {
+                const lockEl = document.getElementById('lock-mod-' + m);
+                const badgeEl = document.getElementById('badge-mod-' + m);
+                if (lockEl) lockEl.classList.remove('hidden');
+                if (badgeEl) {
+                    badgeEl.textContent = '未解鎖 (-10 DD)';
+                    badgeEl.className = 'text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/40';
+                }
+            });
+
+            // 預填各模組內容（解鎖後顯示）
+            document.getElementById('fin-ratios-box').innerHTML = comp.ratios.map(function(r) {
+                const cls = r.warn
+                    ? 'bg-rose-500/10 border-rose-500/35 text-rose-300'
+                    : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+                return '<div class="rounded-xl p-2 border ' + cls + '">' +
+                    '<div class="text-[10px] opacity-80">' + r.k + '</div>' +
+                    '<div class="font-mono font-bold text-xs mt-0.5">' + r.v + '</div>' +
+                '</div>';
+            }).join('');
+
+            // 模組 2：輿情
+            document.getElementById('news-score-label').textContent = comp.newsLabel;
+            const bar = document.getElementById('news-score-bar');
+            bar.style.width = comp.newsScore + '%';
+            if (comp.newsScore >= 70) {
+                bar.className = 'h-full transition-all duration-500 rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400';
+                document.getElementById('news-score-label').className = 'font-mono font-black text-sm text-emerald-300';
+            } else if (comp.newsScore >= 45) {
+                bar.className = 'h-full transition-all duration-500 rounded-full bg-gradient-to-r from-amber-500 to-orange-400';
+                document.getElementById('news-score-label').className = 'font-mono font-black text-sm text-amber-300';
+            } else {
+                bar.className = 'h-full transition-all duration-500 rounded-full bg-gradient-to-r from-rose-600 to-red-400';
+                document.getElementById('news-score-label').className = 'font-mono font-black text-sm text-rose-400';
+            }
+
+            document.getElementById('news-tags').innerHTML = comp.newsTags.map(function(t) {
+                return '<span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-[11px] text-cyan-300 font-medium">' + t + '</span>';
+            }).join('');
+
+            document.getElementById('news-list').innerHTML = comp.newsItems.map(function(n) {
+                return '<div class="bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 text-slate-300 leading-relaxed">' + n + '</div>';
+            }).join('');
+
+            // 模組 3：會計師附註
+            const opEl = document.getElementById('audit-opinion');
+            opEl.textContent = comp.auditOpinion;
+            opEl.className = 'font-bold px-2.5 py-0.5 rounded-md text-[11px] ' + comp.auditOpinionStyle;
+            document.getElementById('audit-notes').textContent = comp.auditNotes;
+
+            updateTopBar();
+        }
+
+        // ============================================================
+        // 5. 解鎖 AI 模組與繪製 Chart.js 圖表
+        // ============================================================
+        function unlockModule(mod) {
+            if (state.unlocked[mod]) return;
+            if (state.ddPoints < 10) {
+                showToast('DD 盡職調查點數不足！請依現有線索做出最終投資決策。', 'danger');
+                return;
+            }
+
+            state.ddPoints -= 10;
+            state.unlocked[mod] = true;
+            updateTopBar();
+
+            const lockEl = document.getElementById('lock-mod-' + mod);
+            const badgeEl = document.getElementById('badge-mod-' + mod);
+            if (lockEl) lockEl.classList.add('hidden');
+            if (badgeEl) {
+                badgeEl.textContent = '已解鎖 ✓';
+                badgeEl.className = 'text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+            }
+
+            if (mod === 'fin') {
+                renderFinancialCharts(COMPANIES[state.currentIndex]);
+                showToast('已啟動 AI 財報五維透視鏡（扣除 10 點 DD）', 'info');
+            } else if (mod === 'news') {
+                showToast('已啟動 AI 輿情與新聞雷達（扣除 10 點 DD）', 'info');
+            } else {
+                showToast('已調閱會計師附註與查核報告（扣除 10 點 DD）', 'info');
+            }
+        }
+
+        function destroyCharts() {
+            try {
+                if (state.radarChart) { state.radarChart.destroy(); state.radarChart = null; }
+                if (state.cashflowChart) { state.cashflowChart.destroy(); state.cashflowChart = null; }
+            } catch (e) {
+                console.warn('Chart destroy error:', e);
+            }
+        }
+
+        function renderFinancialCharts(comp) {
+            try {
+                if (typeof Chart === 'undefined') return;
+                destroyCharts();
+
+                const rCtx = document.getElementById('radarCanvas').getContext('2d');
+                const cCtx = document.getElementById('cashflowCanvas').getContext('2d');
+
+                state.radarChart = new Chart(rCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['獲利能力', '現金流品質', '償債安全', '營運效率', '成長動能'],
+                        datasets: [{
+                            label: comp.name,
+                            data: comp.radar,
+                            backgroundColor: 'rgba(6, 182, 212, 0.25)',
+                            borderColor: '#22d3ee',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#a855f7',
+                            pointBorderColor: '#fff',
+                            pointRadius: 3.5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            r: {
+                                min: 0,
+                                max: 100,
+                                ticks: { stepSize: 25, display: false },
+                                grid: { color: 'rgba(148, 163, 184, 0.2)' },
+                                angleLines: { color: 'rgba(148, 163, 184, 0.2)' },
+                                pointLabels: { color: '#e2e8f0', font: { size: 11, weight: 'bold' } }
+                            }
+                        }
+                    }
+                });
+
+                state.cashflowChart = new Chart(cCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: comp.years,
+                        datasets: [
+                            {
+                                label: '帳面淨利',
+                                data: comp.netIncome,
+                                backgroundColor: 'rgba(168, 85, 247, 0.8)',
+                                borderRadius: 5
+                            },
+                            {
+                                label: '營業現金流',
+                                data: comp.opCashflow,
+                                backgroundColor: comp.opCashflow.map(function(v) { return v >= 0 ? 'rgba(16, 185, 129, 0.85)' : 'rgba(244, 63, 94, 0.85)'; }),
+                                borderRadius: 5
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 } }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51, 65, 85, 0.45)' } }
+                        }
+                    }
+                });
+            } catch (err) {
+                console.warn('Chart rendering skipped:', err);
+            }
+        }
+
+        // ============================================================
+        // 6. 投資決策與即時揭曉
+        // ============================================================
+        function makeDecision(decision) {
+            if (state.gameEnded) return;
+            const comp = COMPANIES[state.currentIndex];
+            let pnl = 0;
+            let isCorrect = false;
+
+            const badge = document.getElementById('rev-badge');
+            const title = document.getElementById('rev-title');
+            const pnlEl = document.getElementById('rev-pnl');
+
+            if (decision === 'invest') {
+                pnl = Math.round(INVEST_AMOUNT * comp.returnRate);
+                state.assets += pnl;
+                if (comp.isGem) {
+                    isCorrect = true;
+                    badge.textContent = '🚀 精準眼光！抓到翻倍潛力股';
+                    badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 mb-2';
+                    title.textContent = '投資「' + comp.name + '」大獲全勝！';
+                    pnlEl.textContent = '本回合獲利：+' + pnl.toLocaleString() + ' 萬元（報酬率 +' + Math.round(comp.returnRate * 100) + '%）';
+                    pnlEl.className = 'font-mono text-base sm:text-lg font-black text-emerald-400 mt-1';
+                } else {
+                    isCorrect = false;
+                    badge.textContent = '💥 踩中財務地雷！';
+                    badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-black bg-rose-500/20 text-rose-300 border border-rose-400/40 mb-2';
+                    title.textContent = '投資「' + comp.name + '」不幸爆雷！';
+                    pnlEl.textContent = '本回合虧損：' + pnl.toLocaleString() + ' 萬元（虧損 ' + Math.round(comp.returnRate * 100) + '%）';
+                    pnlEl.className = 'font-mono text-base sm:text-lg font-black text-rose-400 mt-1';
+                }
+            } else {
+                pnl = 0;
+                if (!comp.isGem) {
+                    isCorrect = true;
+                    badge.textContent = '🛡️ 成功排雷！火眼金睛';
+                    badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-black bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 mb-2';
+                    title.textContent = '成功避開「' + comp.name + '」地雷！';
+                    pnlEl.textContent = '成功排雷！保住 2,000 萬元本金（損益 0 萬）';
+                    pnlEl.className = 'font-mono text-base sm:text-lg font-black text-cyan-300 mt-1';
+                } else {
+                    isCorrect = false;
+                    badge.textContent = '😅 錯失良機！';
+                    badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-2';
+                    title.textContent = '錯過了「' + comp.name + '」的翻倍行情';
+                    pnlEl.textContent = '未投入資金（錯失潛在獲利 +' + Math.round(INVEST_AMOUNT * comp.returnRate).toLocaleString() + ' 萬）';
+                    pnlEl.className = 'font-mono text-base sm:text-lg font-black text-amber-300 mt-1';
+                }
+            }
+
+            state.history.push({
+                company: comp,
+                decision: decision,
+                pnl: pnl,
+                isCorrect: isCorrect
+            });
+
+            updateTopBar();
+
+            document.getElementById('rev-outcome').textContent = comp.outcome;
+            document.getElementById('rev-acc-exp').textContent = comp.accExp;
+            document.getElementById('rev-ai-exp').textContent = comp.aiExp;
+
+            const nextBtn = document.getElementById('btn-next-company');
+            if (state.currentIndex >= COMPANIES.length - 1) {
+                nextBtn.textContent = '查看最終投資績效報告 →';
+            } else {
+                nextBtn.textContent = '審查下一家企業（' + (state.currentIndex + 2) + ' / ' + COMPANIES.length + '）→';
+            }
+
+            openModal('modal-reveal');
+        }
+
+        function nextCompany() {
+            closeModal('modal-reveal');
+            if (state.currentIndex >= COMPANIES.length - 1) {
+                finishGame();
+            } else {
+                state.currentIndex++;
+                renderCompany(state.currentIndex);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // ============================================================
+        // 7. 最終結算報告
+        // ============================================================
+        function finishGame() {
+            state.gameEnded = true;
+            clearInterval(state.timerInterval);
+            closeModal('modal-reveal');
+
+            const roi = ((state.assets - INITIAL_ASSETS) / INITIAL_ASSETS) * 100;
+            const correctCount = state.history.filter(function(h) { return h.isCorrect; }).length;
+
+            let rank = '🌱 潛力見習生，歡迎加入銘傳會計修煉！';
+            if (state.assets >= 14000) rank = '🏆 華爾街傳奇合夥人';
+            else if (state.assets >= 11500) rank = '💎 精準財報分析師';
+            else if (state.assets >= 9000) rank = '📊 穩健風控專員';
+
+            document.getElementById('final-rank').textContent = rank;
+            document.getElementById('final-assets').textContent = state.assets.toLocaleString() + ' 萬';
+
+            const roiEl = document.getElementById('final-roi');
+            roiEl.textContent = (roi >= 0 ? '+' : '') + roi.toFixed(1) + '%';
+            roiEl.className = 'font-mono text-base sm:text-lg font-black mt-0.5 ' + (roi >= 0 ? 'text-emerald-400' : 'text-rose-400');
+
+            document.getElementById('final-winrate').textContent = correctCount + ' / ' + COMPANIES.length + ' 題';
+
+            const m = String(Math.floor(state.timeLeft / 60)).padStart(2, '0');
+            const s = String(state.timeLeft % 60).padStart(2, '0');
+            document.getElementById('final-left').textContent = m + ':' + s + ' / ' + state.ddPoints + '點';
+
+            // 產生 5 家企業回顧表
+            document.getElementById('final-table-body').innerHTML = COMPANIES.map(function(c, i) {
+                const rec = state.history[i];
+                const typeBadge = c.isGem
+                    ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">績優潛力股</span>'
+                    : '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">財務地雷</span>';
+
+                if (!rec) {
+                    return '<tr>' +
+                        '<td class="py-2 px-1.5 font-bold text-slate-400">' + c.name + '</td>' +
+                        '<td class="py-2 px-1.5 text-center">' + typeBadge + '</td>' +
+                        '<td class="py-2 px-1.5 text-center text-slate-500">時間到未決策</td>' +
+                        '<td class="py-2 px-1.5 text-right font-mono text-slate-500">0 萬</td>' +
+                    '</tr>';
+                }
+
+                const decText = rec.decision === 'invest' ? '💰 投資 2,000 萬' : '🚫 拒絕投資';
+                const pnlText = rec.pnl > 0
+                    ? '<span class="text-emerald-400 font-bold">+' + rec.pnl.toLocaleString() + ' 萬</span>'
+                    : (rec.pnl < 0
+                        ? '<span class="text-rose-400 font-bold">' + rec.pnl.toLocaleString() + ' 萬</span>'
+                        : (rec.isCorrect ? '<span class="text-cyan-300">成功排雷</span>' : '<span class="text-amber-300">錯失良機</span>'));
+
+                return '<tr>' +
+                    '<td class="py-2 px-1.5 font-bold text-white">' + c.name + '</td>' +
+                    '<td class="py-2 px-1.5 text-center">' + typeBadge + '</td>' +
+                    '<td class="py-2 px-1.5 text-center text-slate-200">' + decText + '</td>' +
+                    '<td class="py-2 px-1.5 text-right font-mono">' + pnlText + '</td>' +
+                '</tr>';
+            }).join('');
+
+            openModal('modal-final');
+        }
+
+        function restartGame() {
+            closeModal('modal-final');
+            state.currentIndex = 0;
+            state.assets = INITIAL_ASSETS;
+            state.ddPoints = 100;
+            state.timeLeft = TOTAL_TIME;
+            state.gameEnded = false;
+            state.gameStarted = true;
+            state.history = [];
+            renderCompany(0);
+            startTimer();
+            showToast('已重置資金與 DD 點數，重新挑戰開始！', 'info');
+        }
+
+        // ============================================================
+        // 8. 通用 Modal 與 Toast
+        // ============================================================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.style.display = 'flex';
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            el.style.display = 'none';
+        }
+
+        let toastTimer = null;
+        function showToast(msg, type) {
+            const t = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            if (!t || !icon) return;
+            document.getElementById('toast-msg').textContent = msg;
+
+            if (type === 'danger') icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-rose-400"></i>';
+            else icon.innerHTML = '<i class="fa-solid fa-bolt text-cyan-400"></i>';
+
+            t.classList.remove('opacity-0', 'pointer-events-none');
+            t.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                t.classList.remove('opacity-100');
+                t.classList.add('opacity-0', 'pointer-events-none');
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
