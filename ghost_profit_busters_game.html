@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>合併偵探社：消滅幽靈利潤｜高級會計學互動教學遊戲</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; line-height: 1.6; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 24px 16px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    header h1 { font-size: 1.9rem; color: var(--accent); margin-bottom: 6px; letter-spacing: 1px; }
+    header p { color: var(--muted); font-size: 0.98rem; }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--card);
+      padding: 14px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #334155;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: #0f172a;
+      border: 1px solid #475569;
+    }
+    .badge.score { color: var(--gold); border-color: var(--gold); }
+    .badge.timer { color: var(--accent); border-color: var(--accent); }
+    .badge.stage { color: var(--green); border-color: var(--green); }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      border: 1px solid #334155;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+    .card h2 { color: var(--gold); margin-bottom: 12px; font-size: 1.35rem; display: flex; align-items: center; gap: 8px; }
+    .card h3 { color: var(--accent); margin: 16px 0 10px; font-size: 1.1rem; }
+    .case-box {
+      background: #0f172a;
+      border-left: 4px solid var(--accent);
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+    .case-box ul { margin-left: 20px; margin-top: 8px; }
+    .case-box li { margin-bottom: 6px; }
+    .mission-alert {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid var(--gold);
+      color: #fde68a;
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin: 16px 0;
+      font-size: 0.96rem;
+    }
+    table.worksheet {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table.worksheet th, table.worksheet td {
+      border: 1px solid #334155;
+      padding: 10px;
+      text-align: left;
+    }
+    table.worksheet th {
+      background: #1e293b;
+      color: var(--accent);
+      font-size: 0.92rem;
+      text-align: center;
+    }
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--accent); }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-success { background: var(--green); color: #0f172a; }
+    .btn-warning { background: var(--gold); color: #0f172a; }
+    .btn-secondary { background: #475569; color: var(--text); }
+    .feedback {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      display: none;
+      font-size: 0.96rem;
+    }
+    .feedback.ok { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--green); color: #a7f3d0; }
+    .feedback.err { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); color: #fecaca; }
+    .quiz-option {
+      display: block;
+      background: #0f172a;
+      border: 1px solid #475569;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .quiz-option:hover { border-color: var(--accent); background: #172554; }
+    .quiz-option input { margin-right: 10px; width: auto; }
+    .hidden { display: none; }
+    .result-box {
+      text-align: center;
+      padding: 28px;
+    }
+    .result-box .big-score { font-size: 3rem; color: var(--gold); font-weight: 800; margin: 12px 0; }
+    .answer-summary {
+      text-align: left;
+      background: #0f172a;
+      padding: 18px;
+      border-radius: 10px;
+      margin-top: 20px;
+      border: 1px solid #334155;
+    }
+    .answer-summary pre {
+      white-space: pre-wrap;
+      font-family: "Noto Sans TC", monospace;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      margin-top: 8px;
+    }
+    .hint-box {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px dashed var(--accent);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 12px;
+      display: none;
+      font-size: 0.92rem;
+      color: #bae6fd;
+    }
+    .footer-note { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🕵️‍♂️ 合併偵探社：消滅幽靈利潤</h1>
+    <p>高級會計學（大三）互動教學遊戲 ｜ 內部商品交易合併工作底稿沖銷實戰</p>
+  </header>
+
+  <div class="status-bar">
+    <div class="badge stage" id="stageLabel">關卡：案件簡報</div>
+    <div class="badge score">🏆 偵探積分：<span id="scoreVal">0</span> 分</div>
+    <div class="badge timer">⏱ 剩餘時間：<span id="timerVal">08:00</span></div>
+  </div>
+
+  <!-- 關卡 0：開場簡報 -->
+  <section class="card" id="screen-intro">
+    <h2>📂 案件檔案：逆流交易跨年度挑戰</h2>
+    <p>歡迎各位「獨立合併查核事務所」的偵探們！請詳閱以下集團內部交易資料，準備在合併工作底稿中消滅虛增的收入與「幽靈利潤」。</p>
+    <div class="case-box">
+      <ul>
+        <li><strong>股權結構</strong>：P 公司（母公司）持有 S 公司（子公司）<strong>80%</strong> 股權，採<strong>權益法</strong>處理投資；非控制權益（NCI）持股 <strong>20%</strong>。</li>
+        <li><strong>X1 年交易</strong>：S 公司將一批成本 <strong>$60,000</strong> 的商品，以 <strong>$100,000</strong> 售予 P 公司（屬<strong>逆流交易</strong>）。</li>
+        <li><strong>X1 年底盤點</strong>：P 公司已將這批商品的 <strong>70%</strong> 售予外部客戶，剩餘 <strong>30%</strong> 仍在 P 公司的期末存貨中。</li>
+        <li><strong>X2 年狀況</strong>：P 公司在 X2 年將上述期初存貨（30% 的部分）<strong>全數售予外部客戶</strong>；X2 年無其他內部商品交易。</li>
+      </ul>
+    </div>
+    <div class="btn-row">
+      <input type="text" id="teamName" placeholder="請輸入事務所名稱／組別（例：第一組 必勝事務所）" style="max-width: 360px;" />
+      <button class="btn-primary" onclick="startGame()">🚀 開始第一回合（X1 年底）</button>
+    </div>
+  </section>
+
+  <!-- 關卡 1：X1 年底沖銷分錄 -->
+  <section class="card hidden" id="screen-round1">
+    <h2>🔍 第一回合：X1 年底 — 消除期末的「幽靈利潤」</h2>
+    <div class="mission-alert">
+      <strong>任務提示卡：</strong>合併個體只能認列對「外部人」的銷售。S 公司賣給 P 公司的這筆交易，在合併報表中多了哪些「左手換右手」的數字？請完成 X1 年底合併工作底稿的兩筆沖銷分錄。
+    </div>
+
+    <h3>分錄 (1)：消除內部銷貨收入與成本（基本分 +10 分）</h3>
+    <table class="worksheet">
+      <thead>
+        <tr>
+          <th style="width: 14%;">借／貸</th>
+          <th style="width: 46%;">會計科目</th>
+          <th style="width: 20%;">借方金額 ($)</th>
+          <th style="width: 20%;">貸方金額 ($)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="text-align:center;">借</td>
+          <td>
+            <select id="r1_a1_acc">
+              <option value="">-- 請選擇科目 --</option>
+              <option value="銷貨收入">銷貨收入</option>
+              <option value="銷貨成本">銷貨成本</option>
+              <option value="存貨">存貨</option>
+              <option value="投資—S公司">投資—S公司</option>
+              <option value="非控制權益">非控制權益</option>
+            </select>
+          </td>
+          <td><input type="number" id="r1_a1_dr" placeholder="例如 100000" /></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td style="text-align:center;">貸</td>
+          <td>
+            <select id="r1_a2_acc">
+              <option value="">-- 請選擇科目 --</option>
+              <option value="銷貨收入">銷貨收入</option>
+              <option value="銷貨成本">銷貨成本</option>
+              <option value="存貨">存貨</option>
+              <option value="投資—S公司">投資—S公司</option>
+              <option value="非控制權益">非控制權益</option>
+            </select>
+          </td>
+          <td></td>
+          <td><input type="number" id="r1_a2_cr" placeholder="例如 100000" /></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>分錄 (2)：消除期末存貨未實現毛利（基本分 +10 分）</h3>
+    <table class="worksheet">
+      <thead>
+        <tr>
+          <th style="width: 14%;">借／貸</th>
+          <th style="width: 46%;">會計科目</th>
+          <th style="width: 20%;">借方金額 ($)</th>
+          <th style="width: 20%;">貸方金額 ($)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="text-align:center;">借</td>
+          <td>
+            <select id="r1_b1_acc">
+              <option value="">-- 請選擇科目 --</option>
+              <option value="銷貨收入">銷貨收入</option>
+              <option value="銷貨成本">銷貨成本</option>
+              <option value="存貨">存貨</option>
+              <option value="投資—S公司">投資—S公司</option>
+              <option value="非控制權益">非控制權益</option>
+            </select>
+          </td>
+          <td><input type="number" id="r1_b1_dr" placeholder="請計算未實現毛利" /></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td style="text-align:center;">貸</td>
+          <td>
+            <select id="r1_b2_acc">
+              <option value="">-- 請選擇科目 --</option>
+              <option value="銷貨收入">銷貨收入</option>
+              <option value="銷貨成本">銷貨成本</option>
+              <option value="存貨">存貨</option>
+              <option value="投資—S公司">投資—S公司</option>
+              <option value="非控制權益">非控制權益</option>
+            </select>
+          </td>
+          <td></td>
+          <td><input type="number" id="r1_b2_cr" placeholder="請計算未實現毛利" /></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="hint-box" id="hint1">
+      💡 <strong>偵探線索：</strong>内部售價為 $100,000，原始成本為 $60,000，總毛利 = $40,000。X1 年底還有 <strong>30%</strong> 尚未賣給外部人，因此期末存貨中包含的「幽靈利潤」為 $40,000 × 30%。
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="checkRound1()">✅ 提交第一回合分錄</button>
+      <button class="btn-secondary" onclick="toggleHint('hint1')">💡 查看線索</button>
+      <button class="btn-warning hidden" id="btnToBonus" onclick="goToBonus()">➡️ 進入加碼陷阱題（NCI）</button>
+    </div>
+    <div class="feedback" id="fb1"></div>
+  </section>
+
+  <!-- 關卡 1.5：NCI 加碼陷阱題 -->
+  <section class="card hidden" id="screen-bonus">
+    <h2>⚠️ 教授加碼提問：NCI 陷阱題（精準加分 +10 分）</h2>
+    <div class="case-box">
+      <p>這 <strong>$12,000</strong> 的期末存貨未實現利潤，是 <strong>S 公司</strong> 賣給 P 公司的（逆流交易）。請問在計算 X1 年 <strong>非控制權益淨利（NCI Net Income）</strong> 時，這 $12,000 應該如何處理？</p>
+    </div>
+    <label class="quiz-option"><input type="radio" name="nci_q" value="A" /> A. 不需扣除，因為母子公司合併後屬於同一集團，與 NCI 無關。</label>
+    <label class="quiz-option"><input type="radio" name="nci_q" value="B" /> B. 要扣除！因為是逆流交易，利潤記在 S 公司帳上，NCI 淨利會減少 $2,400（$12,000 × 20%）。</label>
+    <label class="quiz-option"><input type="radio" name="nci_q" value="C" /> C. 要加回！因為存貨未售出會增加 S 公司的未來獲利。</label>
+    <label class="quiz-option"><input type="radio" name="nci_q" value="D" /> D. 全部由 NCI 吸收，NCI 淨利減少 $12,000。</label>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="checkBonus()">✅ 提交答案</button>
+      <button class="btn-warning hidden" id="btnToRound2" onclick="goToRound2()">➡️ 進入第二回合（X2 年底）</button>
+    </div>
+    <div class="feedback" id="fbBonus"></div>
+  </section>
+
+  <!-- 關卡 2：X2 年底跨年度調整 -->
+  <section class="card hidden" id="screen-round2">
+    <h2>⏳ 第二回合：X2 年底 — 讓去年的幽靈「轉生」為已實現</h2>
+    <div class="mission-alert">
+      <strong>任務提示卡：</strong>時光來到 X2 年！去年留在 P 公司倉庫裡的存貨（30% 部分）今年已全數賣給外部客戶。由於合併工作底稿是「每年重新編製」的，去年沖掉的存貨今年變成了期初存貨，請寫出 X2 年底合併工作底稿的沖銷調整分錄！（基本分 +15 分，NCI 精準分配 +5 分）
+    </div>
+
+    <table class="worksheet">
+      <thead>
+        <tr>
+          <th style="width: 14%;">借／貸</th>
+          <th style="width: 46%;">會計科目</th>
+          <th style="width: 20%;">借方金額 ($)</th>
+          <th style="width: 20%;">貸方金額 ($)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="text-align:center;">借</td>
+          <td>
+            <select id="r2_1_acc">
+              <option value="">-- 請選擇科目 --</option>
+              <option value="投資—S公司">投資—S公司（或期初保留盈餘）</option>
+              <option value="非控制權益">非控制權益（期初）</option>
+              <option value="銷貨成本">銷貨成本</option>
+              <option value="存貨">存貨</option>
+              <option value="銷貨收入">銷貨收入</option>
+            </select>
+          </td>
+          <td><input type="number" id="r2_1_dr" placeholder="80% 份額" /></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td style="text-align:center;">借</td>
+          <td>
+            <select id="r2_2_acc">
+              <option value="">-- 請選擇科目 --</option>
+              <option value="投資—S公司">投資—S公司（或期初保留盈餘）</option>
+              <option value="非控制權益">非控制權益（期初）</option>
+              <option value="銷貨成本">銷貨成本</option>
+              <option value="存貨">存貨</option>
+              <option value="銷貨收入">銷貨收入</option>
+            </select>
+          </td>
+          <td><input type="number" id="r2_2_dr" placeholder="20% 份額" /></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td style="text-align:center;">貸</td>
+          <td>
+            <select id="r2_3_acc">
+              <option value="">-- 請選擇科目 --</option>
+              <option value="投資—S公司">投資—S公司（或期初保留盈餘）</option>
+              <option value="非控制權益">非控制權益（期初）</option>
+              <option value="銷貨成本">銷貨成本</option>
+              <option value="存貨">存貨</option>
+              <option value="銷貨收入">銷貨收入</option>
+            </select>
+          </td>
+          <td></td>
+          <td><input type="number" id="r2_3_cr" placeholder="全數實現金額" /></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="hint-box" id="hint2">
+      💡 <strong>偵探線索：</strong>X1 年底存貨高估 $12,000，導致 X2 年期初存貨高估、X2 年銷貨成本高估，因此貸記「銷貨成本」$12,000。因屬<strong>逆流交易</strong>，借方須按持股比例分攤：母公司 80%（$9,600）、NCI 20%（$2,400）。
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="checkRound2()">✅ 提交第二回合分錄</button>
+      <button class="btn-secondary" onclick="toggleHint('hint2')">💡 查看線索</button>
+      <button class="btn-success hidden" id="btnFinish" onclick="showResult()">🏁 查看查核結案報告</button>
+    </div>
+    <div class="feedback" id="fb2"></div>
+  </section>
+
+  <!-- 結算畫面 -->
+  <section class="card hidden" id="screen-result">
+    <div class="result-box">
+      <h2>🎉 案件結案！合併查核報告</h2>
+      <p id="resultTeam" style="color: var(--accent); font-size: 1.1rem; font-weight: 700;"></p>
+      <div class="big-score"><span id="finalScore">0</span> / 50 分</div>
+      <p id="resultRank" style="font-size: 1.15rem; margin-bottom: 12px;"></p>
+
+      <div class="answer-summary">
+        <h3>📋 課堂標準解答與觀念定錨</h3>
+        <pre>【第一回合：X1 年底沖銷分錄】
+(1) 消除內部銷貨收入與成本：
+    借：銷貨收入　　　100,000
+    　貸：銷貨成本　　　　　100,000
+(2) 消除期末存貨未實現毛利（$40,000 × 30%）：
+    借：銷貨成本　　　 12,000
+    　貸：存貨　　　　　　　 12,000
+
+【加碼陷阱題：NCI 影響】
+因屬「逆流交易」，未實現毛利記在 S 公司帳上，計算 X1 年 NCI 淨利時必須扣除 $12,000 × 20% = $2,400。
+
+【第二回合：X2 年底跨年度調整】
+    借：投資—S 公司（或期初保留盈餘）　9,600（80%）
+    借：非控制權益（期初）　　　　　　2,400（20%）
+    　貸：銷貨成本　　　　　　　　　　　12,000
+
+💡 延伸思考：若改為「順流交易」（P 賣給 S），X2 年借方將全數歸屬於母公司（投資—S 公司／期初保留盈餘 $12,000），完全不會動到非控制權益（NCI）！</pre>
+      </div>
+
+      <div class="btn-row" style="justify-content: center;">
+        <button class="btn-primary" onclick="location.reload()">🔄 重新挑戰</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">高級會計學教學互動網頁 ｜ 單檔 HTML 可離線執行，歡迎課堂投影或分組操作</div>
+</div>
+
+<script>
+  let score = 0;
+  let timerSec = 480; // 8 分鐘
+  let timerInterval = null;
+  let r1Scored = false, bonusScored = false, r2Scored = false;
+
+  function updateScore(add) {
+    score += add;
+    document.getElementById('scoreVal').textContent = score;
+  }
+
+  function startTimer(seconds) {
+    if (timerInterval) clearInterval(timerInterval);
+    timerSec = seconds;
+    renderTimer();
+    timerInterval = setInterval(() => {
+      timerSec--;
+      if (timerSec <= 0) {
+        timerSec = 0;
+        clearInterval(timerInterval);
+      }
+      renderTimer();
+    }, 1000);
+  }
+
+  function renderTimer() {
+    const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+    const s = String(timerSec % 60).padStart(2, '0');
+    document.getElementById('timerVal').textContent = `${m}:${s}`;
+  }
+
+  function showScreen(id, label) {
+    ['screen-intro', 'screen-round1', 'screen-bonus', 'screen-round2', 'screen-result'].forEach(s => {
+      document.getElementById(s).classList.add('hidden');
+    });
+    document.getElementById(id).classList.remove('hidden');
+    document.getElementById('stageLabel').textContent = '關卡：' + label;
+  }
+
+  function toggleHint(id) {
+    const el = document.getElementById(id);
+    el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+  }
+
+  function startGame() {
+    showScreen('screen-round1', '第一回合（X1 年底）');
+    startTimer(480);
+  }
+
+  function checkRound1() {
+    const a1_acc = document.getElementById('r1_a1_acc').value;
+    const a1_dr = Number(document.getElementById('r1_a1_dr').value);
+    const a2_acc = document.getElementById('r1_a2_acc').value;
+    const a2_cr = Number(document.getElementById('r1_a2_cr').value);
+
+    const b1_acc = document.getElementById('r1_b1_acc').value;
+    const b1_dr = Number(document.getElementById('r1_b1_dr').value);
+    const b2_acc = document.getElementById('r1_b2_acc').value;
+    const b2_cr = Number(document.getElementById('r1_b2_cr').value);
+
+    const fb = document.getElementById('fb1');
+    const ok1 = (a1_acc === '銷貨收入' && a1_dr === 100000 && a2_acc === '銷貨成本' && a2_cr === 100000);
+    const ok2 = (b1_acc === '銷貨成本' && b1_dr === 12000 && b2_acc === '存貨' && b2_cr === 12000);
+
+    if (ok1 && ok2) {
+      if (!r1Scored) { updateScore(20); r1Scored = true; }
+      fb.className = 'feedback ok';
+      fb.innerHTML = '🎯 <strong>完全正確！+20 分！</strong> 成功消除內部銷貨收入/成本 $100,000 與期末存貨未實現毛利 $12,000。請點擊下方按鈕挑戰「NCI 陷阱題」！';
+      document.getElementById('btnToBonus').classList.remove('hidden');
+    } else {
+      fb.className = 'feedback err';
+      let msg = '❌ 還差一點點，請檢查：';
+      if (!ok1) msg += '<br>• 分錄(1) 應借記「銷貨收入」100,000、貸記「銷貨成本」100,000。';
+      if (!ok2) msg += '<br>• 分錄(2) 應借記「銷貨成本」12,000、貸記「存貨」12,000（毛利 $40,000 × 30%）。';
+      fb.innerHTML = msg;
+    }
+  }
+
+  function goToBonus() {
+    showScreen('screen-bonus', '加碼陷阱題（NCI）');
+  }
+
+  function checkBonus() {
+    const selected = document.querySelector('input[name="nci_q"]:checked');
+    const fb = document.getElementById('fbBonus');
+    if (!selected) {
+      fb.className = 'feedback err';
+      fb.textContent = '請先選擇一個選項再提交！';
+      return;
+    }
+    if (selected.value === 'B') {
+      if (!bonusScored) { updateScore(10); bonusScored = true; }
+      fb.className = 'feedback ok';
+      fb.innerHTML = '🧠 <strong>精準判斷！+10 分！</strong> 因為這是「逆流交易」，未實現毛利記在 S 公司帳上，因此計算 NCI 淨利時必須先扣除 $12,000 再乘以 20%（減少 $2,400）。';
+    } else {
+      fb.className = 'feedback err';
+      fb.innerHTML = '⚠️ <strong>掉進陷阱啦！</strong> 正確答案是 <strong>B</strong>。由於是「逆流交易」（S 賣給 P），未實現利潤在子公司帳上，必須由 NCI 按持股比例（20%）共同承擔扣除 $2,400。';
+    }
+    document.getElementById('btnToRound2').classList.remove('hidden');
+  }
+
+  function goToRound2() {
+    showScreen('screen-round2', '第二回合（X2 年底）');
+    startTimer(480);
+  }
+
+  function checkRound2() {
+    const acc1 = document.getElementById('r2_1_acc').value;
+    const dr1 = Number(document.getElementById('r2_1_dr').value);
+    const acc2 = document.getElementById('r2_2_acc').value;
+    const dr2 = Number(document.getElementById('r2_2_dr').value);
+    const acc3 = document.getElementById('r2_3_acc').value;
+    const cr3 = Number(document.getElementById('r2_3_cr').value);
+
+    const fb = document.getElementById('fb2');
+    // 允許兩個借方科目順序互換
+    const pairOk =
+      (acc1 === '投資—S公司' && dr1 === 9600 && acc2 === '非控制權益' && dr2 === 2400) ||
+      (acc1 === '非控制權益' && dr1 === 2400 && acc2 === '投資—S公司' && dr2 === 9600);
+    const crOk = (acc3 === '銷貨成本' && cr3 === 12000);
+
+    if (pairOk && crOk) {
+      if (!r2Scored) { updateScore(20); r2Scored = true; }
+      fb.className = 'feedback ok';
+      fb.innerHTML = '🏆 <strong>太神啦！+20 分！</strong> 你成功讓去年的幽靈利潤在 X2 年正確轉生實現，且精準拆分了母公司（80%）與非控制權益（20%）！';
+      document.getElementById('btnFinish').classList.remove('hidden');
+    } else {
+      fb.className = 'feedback err';
+      fb.innerHTML = '❌ 借貸或金額有誤喔！提示：借方應分別為「投資—S公司（或期初保留盈餘）」<strong>9,600</strong> 與「非控制權益（期初）」<strong>2,400</strong>，貸方為「銷貨成本」<strong>12,000</strong>。';
+    }
+  }
+
+  function showResult() {
+    if (timerInterval) clearInterval(timerInterval);
+    showScreen('screen-result', '結案報告');
+    const name = document.getElementById('teamName').value.trim() || '匿名合併偵探事務所';
+    document.getElementById('resultTeam').textContent = `查核單位：${name}`;
+    document.getElementById('finalScore').textContent = score;
+
+    let rank = '';
+    if (score >= 50) rank = '🥇 傳奇級合併總監！零失誤完美破案！';
+    else if (score >= 40) rank = '🥈 資深查核經理！觀念非常紮實！';
+    else rank = '🥉 潛力偵探新星！複習下方標準解答後再戰一次！';
+    document.getElementById('resultRank').textContent = rank;
+  }
+</script>
+</body>
+</html>
